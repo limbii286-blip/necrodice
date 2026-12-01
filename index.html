@@ -29,10 +29,12 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=20261122_d20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Grenze+Gotisch:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&text=%3F%2B&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&text=0123456789&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261127_rm1">
 <link rel="stylesheet" href="retro.css?v=20261201_s2">
-<link rel="stylesheet" href="aaa.css?v=20261128_codex2">
+<link rel="stylesheet" href="aaa.css?v=20261201_20base">
 <link rel="preload" as="image" href="limbi_favicon.png?v=limbi4">
 </head>
 <body>
@@ -66,13 +68,6 @@
         <img class="hs-logo-img" src="necrodice_logo.png?v=20261126_logo_old" alt="Necrodice" width="920" height="281" decoding="async" fetchpriority="high">
       </h1>
     </div>
-    <div class="med-crest-rule" aria-hidden="true">
-      <svg viewBox="0 0 220 14" width="220" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M4 7H88M132 7H216" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.65"/>
-        <path d="M96 7L110 2L124 7L110 12L96 7Z" stroke="currentColor" stroke-width="1.3" fill="rgba(166,27,38,0.45)"/>
-        <circle cx="110" cy="7" r="1.8" fill="currentColor"/>
-      </svg>
-    </div>
     <div class="lobby-stage">
       <div class="queue-switch" id="queue-switch" role="tablist" aria-label="Oyun Modu">
         <button type="button" class="qs-btn act" data-q="ranked" role="tab"><b>Dereceli</b></button>
@@ -86,25 +81,14 @@
             <b id="play-online-t">Çevrim İçi Oyna</b>
             <small id="play-online-s">Hızlı Maç Ara · Özel Oda · Davet</small>
           </span>
-          <span class="pc-arrow pc-seal" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"/>
-              <polygon points="12 6 17 15 7 15"/>
-              <line x1="12" y1="2" x2="12" y2="6"/><line x1="3.5" y1="17" x2="7" y2="15"/><line x1="20.5" y1="17" x2="17" y2="15"/>
-            </svg>
-          </span>
+          <span class="pc-arrow" aria-hidden="true">›</span>
         </button>
         <button type="button" id="play-ai" class="play-card play-ai">
           <span class="pc-text">
             <b id="play-ai-t">Yapay Zekaya Karşı</b>
             <small id="play-ai-s">Zor · İmkansız</small>
           </span>
-          <span class="pc-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
-              <path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/><path d="M5 21l-2-2"/>
-            </svg>
-          </span>
+          <span class="pc-arrow" aria-hidden="true">›</span>
         </button>
       </div>
       <div class="play-stack" id="play-stack-special" hidden>
@@ -113,43 +97,31 @@
             <b id="sp-vault-t">Ölüm Mahzeni</b>
             <small id="sp-vault-s">5 aşamalı roguelike · Kalıntılar · Bilinmeyen Boss</small>
           </span>
-          <span class="pc-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2L21 2"/><path d="M16 7l3 3"/><path d="M19 4l2 2"/>
-            </svg>
-          </span>
+          <span class="pc-arrow" aria-hidden="true">›</span>
         </button>
         <button type="button" id="sp-cursed" class="play-card play-special play-sp-cursed">
           <span class="pc-text">
             <b id="sp-cursed-t">Haftalık Lanetli Masa</b>
             <small id="sp-cursed-s">Her hafta değişen lanetli kurallarla özel düello</small>
           </span>
-          <span class="pc-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 2h12"/><path d="M6 22h12"/><path d="M7 2v4l5 6-5 6v4"/><path d="M17 2v4l-5 6 5 6v4"/>
-            </svg>
-          </span>
+          <span class="pc-arrow" aria-hidden="true">›</span>
         </button>
         <button type="button" id="sp-puzzle" class="play-card play-special play-sp-puzzle">
           <span class="pc-text">
             <b id="sp-puzzle-t">Günün Bulmacası</b>
             <small id="sp-puzzle-s">Tek elde ölümcül Joker kombosunu çöz, serini büyüt</small>
           </span>
-          <span class="pc-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 18h18"/><path d="M4 15l2-9 6 4 6-4 2 9z"/><circle cx="12" cy="10" r="1.3"/>
-            </svg>
-          </span>
+          <span class="pc-arrow" aria-hidden="true">›</span>
         </button>
       </div>
     </div>
     <p id="st"></p>
   </div>
   <nav id="menu-dock" class="menu-dock" aria-label="Ana Gezinme">
-    <button type="button" class="dock-btn" id="dock-lob"><span class="dock-lbl"><i class="lob-live-dot"></i><svg class="dock-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2.5 3 4 5.5 4 8a4 4 0 1 1-8 0c0-2.5 1.5-5 4-8z"/><path d="M9 15h6l-1 7h-4l-1-7z"/></svg><span id="dock-lob-t">Lobi</span><b id="ab-lob-cnt">0</b></span></button>
-    <button type="button" class="dock-btn" id="dock-lb"><span class="dock-lbl"><svg class="dock-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l2-9 5 4 5-4 2 9z"/></svg><span id="dock-lb-t">Sıralama</span></span></button>
-    <button type="button" class="dock-btn" id="dock-inv"><span class="dock-lbl"><svg class="dock-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/><path d="M12 8v8"/><path d="M9 11h6"/></svg><span id="dock-inv-t">Envanter</span></span></button>
-    <button type="button" class="dock-btn" id="btut"><span class="dock-lbl"><svg class="dock-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M9 8h6"/><path d="M9 12h6"/></svg><span id="dock-tut-t">Eğitim</span></span></button>
+    <button type="button" class="dock-btn" id="dock-lob"><span class="dock-lbl"><i class="lob-live-dot"></i><span id="dock-lob-t">Lobi</span><b id="ab-lob-cnt">0</b></span></button>
+    <button type="button" class="dock-btn" id="dock-lb"><span class="dock-lbl" id="dock-lb-t">Sıralama</span></button>
+    <button type="button" class="dock-btn" id="dock-inv"><span class="dock-lbl" id="dock-inv-t">Envanter</span></button>
+    <button type="button" class="dock-btn" id="btut"><span class="dock-lbl" id="dock-tut-t">Eğitim</span></button>
   </nav>
 </div>
 <div id="m" hidden><div id="mb"></div></div>
