@@ -1,20 +1,71 @@
 /* ==========================================================================
-   NECRODICE — AAA CARVED TAVERN WOOD & ANTIQUE BRASS UI CRAFT
-   Uniform natural carved oak wood tone across every panel, plaque, and button
-   (zero color tints), elevated with Cinzel display typography, brass inlay
-   bevels, hover metallic glint, faceted jewel pips, and sculpted portrait rims.
+   NECRODICE — CODEX OBSCURA: MEDIEVAL ILLUMINATED GRIMOIRE & FORGED IRON
+   Forged dark-iron & aged-leather architecture, hammered antique brass
+   filigree corners, stamped crimson sealing wax CTAs, gothic lancet-arch
+   hero portraits, Grenze Gotisch + EB Garamond medieval typography, and
+   asymmetric cathedral-ledger desktop lobby.
    ========================================================================== */
 
 :root {
-  --df: 'Lora', 'Alegreya', Georgia, serif;
-  --bf: 'Lora', 'Alegreya', Georgia, serif;
-  --aaa-brass: #c99a4a;
-  --aaa-brass-bright: #f4d382;
+  --df: 'Grenze Gotisch', 'Cinzel', Georgia, serif;
+  --bf: 'EB Garamond', 'Alegreya', Georgia, serif;
+  --cf: 'Cinzel', Georgia, serif;
+  --gf: 'Grenze Gotisch', 'Cinzel', Georgia, serif;
+  --hf: 'Grenze Gotisch', 'Cinzel', Georgia, serif;
+  --mf: 'EB Garamond', 'Alegreya', Georgia, serif;
+
+  --iron-0: #0c0907;
+  --iron-1: #17110d;
+  --iron-2: #241b14;
+  --leather-warm: #2c2017;
+
+  --brass-dark: #5e4421;
+  --aaa-brass: #b98a44;
+  --aaa-brass-bright: #e8c374;
+  --gold-leaf: #fae2a8;
+
+  --wax-deep: #36070a;
+  --wax-mid: #6d1018;
+  --wax-bright: #a61b26;
+  --wax-glow: #d83945;
+
+  --ivory: #f3e6cc;
+  --vellum: #cbb998;
+  --vellum-dim: #9a886b;
+
   --aaa-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --wood-tex: url('wood_plank.jpg?v=20261116_w2') center / cover no-repeat;
-  --wood-shade: linear-gradient(180deg, rgba(22, 13, 7, 0.28) 0%, rgba(10, 6, 3, 0.48) 100%);
-  --wood-shade-deep: linear-gradient(180deg, rgba(20, 12, 6, 0.44) 0%, rgba(10, 6, 3, 0.64) 100%);
-  --wood-sheen: radial-gradient(100% 95% at 50% 0%, rgba(255, 226, 168, 0.14), transparent 64%);
+
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 17V3.5C1 2.1 2.1 1 3.5 1H17' fill='none' stroke='%23d4a553' stroke-width='1.4'/%3E%3Cpath d='M5 11V5h6' fill='none' stroke='%23d4a553' stroke-opacity='0.55' stroke-width='1'/%3E%3Ccircle cx='3.5' cy='3.5' r='1.4' fill='%23fae2a8'/%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 17V3.5C21 2.1 19.9 1 18.5 1H5' fill='none' stroke='%23d4a553' stroke-width='1.4'/%3E%3Cpath d='M17 11V5h-6' fill='none' stroke='%23d4a553' stroke-opacity='0.55' stroke-width='1'/%3E%3Ccircle cx='18.5' cy='3.5' r='1.4' fill='%23fae2a8'/%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 5v13.5C1 19.9 2.1 21 3.5 21H17' fill='none' stroke='%23d4a553' stroke-width='1.4'/%3E%3Cpath d='M5 11v6h6' fill='none' stroke='%23d4a553' stroke-opacity='0.55' stroke-width='1'/%3E%3Ccircle cx='3.5' cy='18.5' r='1.4' fill='%23fae2a8'/%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 5v13.5C21 19.9 19.9 21 18.5 21H5' fill='none' stroke='%23d4a553' stroke-width='1.4'/%3E%3Cpath d='M17 11v6h-6' fill='none' stroke='%23d4a553' stroke-opacity='0.55' stroke-width='1'/%3E%3Ccircle cx='18.5' cy='18.5' r='1.4' fill='%23fae2a8'/%3E%3C/svg%3E");
+  --ledger-grain: repeating-linear-gradient(135deg, rgba(255, 224, 165, 0.018) 0 1px, transparent 1px 6px);
+}
+
+* {
+  scrollbar-color: #6b4e26 #0c0907;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0c0907;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #8b6630, #4d3719);
+  border-radius: 3px;
+  border: 1px solid #0c0907;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #c99a4a, #7b5928);
+}
+
+::selection {
+  background: #7d121b;
+  color: #f3e6cc;
 }
 
 button:focus-visible,
@@ -26,7 +77,7 @@ select:focus-visible,
 }
 
 /* ==========================================================================
-   1. GLOBAL CARVED WOOD & BRASS BUTTONS (.btn & .btn.alt)
+   1. MEDIEVAL WROUGHT-IRON & STAMPED WAX BUTTONS (.btn & .btn.alt)
    ========================================================================== */
 .btn,
 .btn.alt {
@@ -38,182 +89,301 @@ select:focus-visible,
   box-sizing: border-box;
   font-family: var(--df) !important;
   font-weight: 700 !important;
-  font-size: 17px !important;
-  line-height: 1.15 !important;
-  letter-spacing: 0.045em !important;
-  color: #fff3d6 !important;
-  padding: 10px 22px !important;
-  border: 1.5px solid #a87d3e !important;
-  border-radius: 8px !important;
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95) !important;
-  box-shadow:
-    0 3px 0 #140a04,
-    0 8px 20px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 232, 180, 0.3),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.52) !important;
+  font-size: 19px !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0.03em !important;
+  color: var(--ivory) !important;
+  padding: 9px 22px !important;
+  border-radius: 4px !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.96) !important;
   transition: transform 0.15s var(--aaa-ease), border-color 0.18s ease, box-shadow 0.2s ease, filter 0.16s ease !important;
 }
+
 .btn:not(.alt) {
-  border-color: #d4a652 !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(175deg, #981824 0%, #630d15 58%, #36070a 100%) !important;
+  border: 1.5px solid #d4a652 !important;
+  box-shadow:
+    0 3px 0 #180406,
+    0 10px 22px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(255, 224, 160, 0.35),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.5) !important;
 }
+
+.btn.alt {
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, #271d15 0%, #150f0b 100%) !important;
+  border: 1.5px solid #7b5d32 !important;
+  color: #eadbc0 !important;
+  box-shadow:
+    0 3px 0 #090604,
+    0 8px 18px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 224, 165, 0.18),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.58) !important;
+}
+
 .btn:hover:not(:disabled),
 .btn.alt:hover:not(:disabled) {
-  border-color: var(--aaa-brass-bright) !important;
-  color: #fffaf0 !important;
+  border-color: var(--gold-leaf) !important;
+  color: #fff9eb !important;
   filter: brightness(1.09);
   transform: translateY(-1px);
   box-shadow:
-    0 4px 0 #140a04,
-    0 12px 24px rgba(0, 0, 0, 0.85),
-    0 0 16px rgba(236, 188, 92, 0.26),
-    inset 0 1px 0 rgba(255, 240, 200, 0.42) !important;
+    0 4px 0 #0b0705,
+    0 12px 26px rgba(0, 0, 0, 0.88),
+    0 0 16px rgba(232, 184, 82, 0.28),
+    inset 0 1px 0 rgba(255, 240, 198, 0.4) !important;
 }
+
 .btn:active:not(:disabled),
 .btn.alt:active:not(:disabled) {
   transform: translateY(2px) scale(0.985) !important;
   box-shadow:
-    0 1px 0 #140a04,
-    0 4px 10px rgba(0, 0, 0, 0.82),
-    inset 0 2px 6px rgba(0, 0, 0, 0.55) !important;
+    0 1px 0 #090604,
+    0 4px 10px rgba(0, 0, 0, 0.85),
+    inset 0 2px 6px rgba(0, 0, 0, 0.62) !important;
 }
+
 .btn.sm {
-  padding: 7px 14px !important;
-  font-size: 15px !important;
-  letter-spacing: 0.035em !important;
+  padding: 6px 14px !important;
+  font-size: 16px !important;
 }
 
 /* ==========================================================================
-   2. AAA TAVERN LOBBY (#menu) — UNIFORM NATURAL WOOD & BURNISHED BRASS
+   2. CATHEDRAL LEDGER LOBBY (#menu) — ASYMMETRIC LEFT WING & SIGNET RAIL
    ========================================================================== */
 #menu::before {
   background:
-    radial-gradient(64% 56% at 50% 46%, rgba(10, 6, 3, 0.34) 0%, rgba(6, 4, 2, 0.32) 64%, rgba(5, 3, 2, 0.72) 100%),
-    linear-gradient(180deg, rgba(8, 5, 3, 0.62) 0%, transparent 18%, transparent 80%, rgba(6, 4, 2, 0.78) 100%) !important;
+    linear-gradient(90deg, rgba(8, 5, 3, 0.84) 0%, rgba(10, 7, 4, 0.44) 44%, rgba(6, 4, 2, 0.06) 76%, rgba(6, 4, 2, 0.24) 100%),
+    linear-gradient(180deg, rgba(8, 5, 3, 0.62) 0%, transparent 18%, transparent 78%, rgba(6, 4, 2, 0.8) 100%) !important;
 }
 
-#mb2.lobby-hub .hs-logo-img {
-  max-height: clamp(78px, 13.5dvh, 124px) !important;
-  filter:
-    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.94))
-    drop-shadow(0 0 14px rgba(196, 152, 76, 0.14)) !important;
+#menu > #auth-bar {
+  max-width: none !important;
+  padding: max(12px, env(safe-area-inset-top, 12px)) clamp(18px, 3vw, 44px) 6px !important;
 }
 
-/* Top Auth Bar */
 #menu > #auth-bar .auth-pill,
 #menu > #auth-bar .auth-lb-btn {
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  border: 1.5px solid #a87d3e !important;
-  border-radius: 10px !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(36, 26, 18, 0.94), rgba(18, 13, 9, 0.97)) !important;
+  border: 1.5px solid rgba(185, 138, 68, 0.56) !important;
+  border-radius: 5px !important;
+  color: var(--ivory) !important;
   box-shadow:
-    0 3px 0 #140a04,
-    0 10px 24px rgba(0, 0, 0, 0.76),
-    inset 0 1px 0 rgba(255, 232, 182, 0.28),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.45) !important;
+    0 3px 0 #090604,
+    0 8px 20px rgba(0, 0, 0, 0.74),
+    inset 0 1px 0 rgba(255, 228, 175, 0.2) !important;
   transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.15s var(--aaa-ease), filter 0.16s ease !important;
 }
 #menu > #auth-bar .auth-pill:hover,
 #menu > #auth-bar .auth-lb-btn:hover {
-  border-color: var(--aaa-brass-bright) !important;
+  border-color: var(--gold-leaf) !important;
   filter: brightness(1.08);
   transform: translateY(-1px);
   box-shadow:
-    0 4px 0 #140a04,
-    0 12px 26px rgba(0, 0, 0, 0.82),
-    0 0 16px rgba(236, 188, 92, 0.24),
-    inset 0 1px 0 rgba(255, 240, 200, 0.38) !important;
+    0 4px 0 #090604,
+    0 12px 24px rgba(0, 0, 0, 0.84),
+    0 0 16px rgba(232, 195, 116, 0.24) !important;
 }
 #menu > #auth-bar .auth-lb-btn {
   font-family: var(--df) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.05em !important;
-  color: #f7ead0 !important;
+  font-size: 16px !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ivory) !important;
 }
 
-/* Segmented Mode Switcher: Uniform Wood Tabs */
-.lobby-stage .queue-switch {
-  padding: 5px !important;
-  gap: 6px !important;
-  border-radius: 11px !important;
-  background: linear-gradient(180deg, rgba(22, 13, 7, 0.94), rgba(12, 7, 4, 0.98)) !important;
-  border: 1.5px solid #9e7438 !important;
+/* Leather-Bound Cathedral Ledger Shell */
+#mb2.lobby-hub {
+  position: relative;
+  border-radius: 5px !important;
+  background:
+    var(--corner-tl) top 7px left 7px no-repeat,
+    var(--corner-tr) top 7px right 7px no-repeat,
+    var(--corner-bl) bottom 7px left 7px no-repeat,
+    var(--corner-br) bottom 7px right 7px no-repeat,
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(28, 19, 13, 0.92) 0%, rgba(15, 10, 7, 0.96) 100%) !important;
+  border: 1.5px solid rgba(185, 138, 68, 0.56) !important;
   box-shadow:
-    0 3px 0 #120904,
-    0 12px 28px rgba(0, 0, 0, 0.8),
-    inset 0 2px 8px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 224, 170, 0.18) !important;
+    0 0 0 2px #0b0806,
+    0 0 0 3.5px rgba(94, 68, 33, 0.65),
+    0 24px 60px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 228, 175, 0.2),
+    inset 0 0 34px rgba(0, 0, 0, 0.72) !important;
+}
+
+@media (min-width: 861px) {
+  #menu #mb2.lobby-hub {
+    width: min(42vw, 434px) !important;
+    max-width: 434px !important;
+    margin: auto auto auto clamp(32px, 5.5vw, 88px) !important;
+    justify-self: start !important;
+    align-items: center !important;
+    padding: 24px 24px 26px !important;
+    gap: clamp(10px, 1.7dvh, 16px) !important;
+  }
+}
+
+@media (max-width: 860px) {
+  #menu #mb2.lobby-hub {
+    width: calc(100% - 22px) !important;
+    max-width: 416px !important;
+    margin: 0 auto !important;
+    padding: 16px 16px 18px !important;
+    gap: 10px !important;
+  }
+}
+
+#mb2.lobby-hub .hs-header {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+#mb2.lobby-hub .hs-title {
+  width: min(84%, 336px) !important;
+  margin: 0 auto !important;
+}
+#mb2.lobby-hub .hs-logo-img {
+  max-height: clamp(66px, 11.5dvh, 108px) !important;
+  filter:
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.95))
+    drop-shadow(0 0 22px rgba(214, 158, 64, 0.26)) !important;
+}
+
+.med-crest-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aaa-brass);
+  margin: -4px auto 2px;
+  opacity: 0.9;
+}
+
+/* Notched Heraldic Mode Tabs */
+.lobby-stage .queue-switch {
+  padding: 4px !important;
+  gap: 5px !important;
+  border-radius: 5px !important;
+  background: rgba(10, 7, 5, 0.94) !important;
+  border: 1px solid rgba(185, 138, 68, 0.4) !important;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85) !important;
 }
 .lobby-stage .qs-btn {
-  background: var(--wood-shade-deep), var(--wood-tex) !important;
-  border: 1px solid rgba(154, 114, 58, 0.4) !important;
-  border-radius: 7px !important;
-  padding: 10px 6px !important;
-  color: #cbb896 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 224, 175, 0.12) !important;
-  transition: border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease, filter 0.16s ease !important;
+  background: rgba(24, 17, 12, 0.65) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px);
+  padding: 9px 6px !important;
+  color: var(--vellum-dim) !important;
+  box-shadow: none !important;
+  transition: color 0.18s ease, background 0.18s ease !important;
 }
 .lobby-stage .qs-btn b {
   font-family: var(--df) !important;
   font-weight: 700 !important;
+  font-size: 16px !important;
   letter-spacing: 0.04em !important;
 }
 .lobby-stage .qs-btn small {
   display: none !important;
 }
-.lobby-stage .qs-btn:hover {
-  border-color: rgba(232, 188, 102, 0.65) !important;
-  color: #fff3d8 !important;
-  filter: brightness(1.08);
+.lobby-stage .qs-btn:hover:not(.act) {
+  background: rgba(44, 31, 21, 0.78) !important;
+  color: var(--ivory) !important;
 }
 .lobby-stage .qs-btn.act[data-q="ranked"],
 .lobby-stage .qs-btn.act[data-q="normal"],
 .lobby-stage .qs-btn.act[data-q="special"] {
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  border: 1.5px solid #f4cc68 !important;
-  color: #fff8e2 !important;
+  background: linear-gradient(180deg, rgba(114, 72, 24, 0.92), rgba(52, 32, 11, 0.98)) !important;
+  color: #fff6dc !important;
   box-shadow:
-    0 2px 0 #140a04,
-    0 0 14px rgba(242, 196, 82, 0.28),
-    inset 0 1px 0 rgba(255, 242, 198, 0.42) !important;
+    inset 0 -2px 0 var(--aaa-brass-bright),
+    inset 0 1px 0 rgba(255, 236, 185, 0.35) !important;
 }
 
-/* Ranked Strip */
+/* Knight's Escutcheon Rank Ribbon */
 .lobby-stage .ranked-strip {
-  background: var(--wood-sheen), var(--wood-shade-deep), var(--wood-tex) !important;
-  border: 1.5px solid #a87d3e !important;
-  border-radius: 10px !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(90deg, rgba(33, 23, 16, 0.94), rgba(18, 12, 9, 0.96)) !important;
+  border: 1px solid rgba(185, 138, 68, 0.46) !important;
+  border-radius: 4px !important;
   box-shadow:
-    0 3px 0 #140a04,
-    0 10px 24px rgba(0, 0, 0, 0.76),
-    inset 0 1px 0 rgba(255, 232, 182, 0.24) !important;
+    0 3px 0 #090604,
+    0 8px 20px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 226, 170, 0.16) !important;
+}
+.lobby-stage .rs-pip {
+  border-radius: 1px !important;
+  transform: rotate(45deg);
 }
 
-/* Play Cards: Identical Natural Wood Grain + Brass Inlay + Hover Sheen */
+/* War-Banner Crimson Wax Primary CTA & Forged-Iron Secondary Plaques */
 .play-card,
-.play-card.play-primary,
-.play-card.play-ai,
-.play-card.play-sp-vault,
-.play-card.play-sp-cursed,
-.play-card.play-sp-puzzle {
+.play-card.play-ai {
   position: relative;
   overflow: hidden;
-  min-height: 70px !important;
-  border-radius: 10px !important;
-  padding: 15px 18px !important;
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  border: 2px solid #e6bb5c !important;
+  min-height: 68px !important;
+  border-radius: 4px !important;
+  padding: 13px 16px !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(175deg, #241a13 0%, #140e0a 100%) !important;
+  border: 1.5px solid rgba(185, 138, 68, 0.56) !important;
   box-shadow:
-    0 4px 0 #140a04,
-    0 16px 32px rgba(0, 0, 0, 0.86),
-    0 0 18px rgba(236, 188, 92, 0.2),
-    inset 0 1px 0 rgba(255, 240, 196, 0.42),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.5) !important;
+    0 4px 0 #090604,
+    0 12px 26px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 224, 168, 0.2),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.6) !important;
   transition: transform 0.16s var(--aaa-ease), border-color 0.18s ease, box-shadow 0.2s ease, filter 0.16s ease !important;
 }
 
-/* Symmetrical recessed brass hairline inlay */
+.play-card.play-primary {
+  background:
+    radial-gradient(85% 120% at 88% 50%, rgba(216, 57, 69, 0.22), transparent 60%),
+    var(--ledger-grain),
+    linear-gradient(170deg, #7a121b 0%, #49090f 56%, #290407 100%) !important;
+  border: 1.5px solid #e8c374 !important;
+  box-shadow:
+    0 4px 0 #160305,
+    0 14px 32px rgba(0, 0, 0, 0.9),
+    0 0 24px rgba(166, 27, 38, 0.35),
+    inset 0 1px 0 rgba(255, 232, 178, 0.38),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.55) !important;
+}
+
+.play-card.play-sp-vault {
+  background:
+    radial-gradient(80% 110% at 88% 50%, rgba(208, 142, 48, 0.18), transparent 62%),
+    var(--ledger-grain),
+    linear-gradient(175deg, #261b12 0%, #140e09 100%) !important;
+  border-color: rgba(220, 168, 72, 0.68) !important;
+}
+.play-card.play-sp-cursed {
+  background:
+    radial-gradient(80% 110% at 88% 50%, rgba(146, 72, 186, 0.2), transparent 62%),
+    var(--ledger-grain),
+    linear-gradient(175deg, #221621 0%, #120b12 100%) !important;
+  border-color: rgba(178, 126, 224, 0.58) !important;
+}
+.play-card.play-sp-puzzle {
+  background:
+    radial-gradient(80% 110% at 88% 50%, rgba(44, 152, 98, 0.18), transparent 62%),
+    var(--ledger-grain),
+    linear-gradient(175deg, #16221b 0%, #0b120e 100%) !important;
+  border-color: rgba(94, 194, 136, 0.58) !important;
+}
+
+/* Engraved Inner Frame */
 .play-card::before,
 .play-card.play-primary::before,
+.play-card.play-ai::before,
+.play-card.play-sp-vault::before,
 .play-card.play-sp-cursed::before,
 .play-card.play-sp-puzzle::before {
   content: "" !important;
@@ -221,23 +391,18 @@ select:focus-visible,
   inset: 4px !important;
   width: auto !important;
   height: auto !important;
-  border-radius: 6px !important;
-  border: 1px solid rgba(245, 210, 134, 0.2) !important;
+  border-radius: 2px !important;
+  border: 1px solid rgba(232, 195, 116, 0.2) !important;
   background: none !important;
   opacity: 1 !important;
   pointer-events: none;
   z-index: 1;
 }
-.play-card::before,
-.play-card.play-primary::before,
-.play-card.play-ai::before,
-.play-card.play-sp-vault::before,
-.play-card.play-sp-cursed::before,
-.play-card.play-sp-puzzle::before {
-  border-color: rgba(255, 224, 148, 0.34) !important;
+.play-card.play-primary::before {
+  border-color: rgba(250, 226, 168, 0.36) !important;
 }
 
-/* Subtle metallic sheen sweep on hover */
+/* Candlelight Sheen Sweep */
 .play-card::after {
   content: "";
   position: absolute;
@@ -245,7 +410,7 @@ select:focus-visible,
   left: -60%;
   width: 46%;
   height: 140%;
-  background: linear-gradient(105deg, transparent 20%, rgba(255, 238, 190, 0.16) 50%, transparent 80%);
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 232, 178, 0.15) 50%, transparent 80%);
   transform: translate3d(-100%, 0, 0) skewX(-18deg);
   transition: transform 0.62s var(--aaa-ease);
   pointer-events: none;
@@ -257,123 +422,191 @@ select:focus-visible,
 
 .play-card:hover {
   transform: translateY(-2px);
-  border-color: #fde68a !important;
+  border-color: var(--gold-leaf) !important;
   filter: brightness(1.08);
   box-shadow:
-    0 5px 0 #140a04,
-    0 18px 34px rgba(0, 0, 0, 0.88),
-    0 0 22px rgba(236, 188, 92, 0.28),
-    inset 0 1px 0 rgba(255, 244, 206, 0.44) !important;
+    0 5px 0 #090604,
+    0 16px 32px rgba(0, 0, 0, 0.9),
+    0 0 22px rgba(232, 195, 116, 0.28),
+    inset 0 1px 0 rgba(255, 240, 196, 0.4) !important;
 }
 .play-card:active {
   transform: translateY(2px) scale(0.99) !important;
   box-shadow:
-    0 1px 0 #140a04,
+    0 1px 0 #090604,
     0 6px 14px rgba(0, 0, 0, 0.85),
-    inset 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+    inset 0 2px 6px rgba(0, 0, 0, 0.58) !important;
 }
 
 .pc-text {
   position: relative;
   z-index: 3;
-  gap: 2px;
+  gap: 1px;
 }
-.pc-text b {
+.pc-text b,
+.play-card .pc-text b,
+.play-card.play-ai .pc-text b {
   font-family: var(--df) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.05em !important;
-  color: #fff2d4 !important;
+  font-size: 22px !important;
+  letter-spacing: 0.03em !important;
+  color: var(--ivory) !important;
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.96) !important;
 }
-.play-card .pc-text b,
-.play-card.play-primary .pc-text b,
-.play-card.play-ai .pc-text b {
-  font-size: 21px !important;
-  color: #fff9e6 !important;
+.play-card.play-primary .pc-text b {
+  font-size: 24.5px !important;
+  color: #fff6e0 !important;
 }
 .pc-text small {
   font-family: var(--bf) !important;
-  font-weight: 600 !important;
-  font-size: 14.5px !important;
-  color: #e2d1b2 !important;
+  font-weight: 500 !important;
+  font-size: 15px !important;
+  color: var(--vellum) !important;
 }
+
 .pc-arrow {
   position: relative;
   z-index: 3;
-  font-family: var(--df) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--aaa-brass-bright) !important;
-  transition: transform 0.2s var(--aaa-ease) !important;
+  transition: transform 0.22s var(--aaa-ease), color 0.18s ease !important;
+}
+.pc-arrow.pc-seal {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #bf2633 0%, #7d121b 58%, #3d060a 100%);
+  border: 1.5px solid #e8c374;
+  color: #fae2a8 !important;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 3px rgba(250, 226, 168, 0.22);
 }
 .play-card:hover .pc-arrow {
-  transform: translateX(4px);
+  transform: translateX(3px) scale(1.06);
+  color: var(--gold-leaf) !important;
 }
 
-/* Bottom Lobby Dock */
+/* Bottom Tavern Signet Rail (.menu-dock) */
 .menu-dock {
-  background: linear-gradient(180deg, rgba(38, 24, 14, 0.96), rgba(18, 11, 6, 0.98)) !important;
-  border: 2px solid #b48542 !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(28, 20, 14, 0.96), rgba(14, 10, 7, 0.98)) !important;
+  border: 1.5px solid rgba(185, 138, 68, 0.56) !important;
+  border-radius: 5px !important;
+  padding: 5px !important;
+  gap: 4px !important;
   box-shadow:
-    0 0 0 2px #120904,
+    0 0 0 2px #090604,
     0 14px 34px rgba(0, 0, 0, 0.88),
-    inset 0 1px 0 rgba(255, 232, 180, 0.3) !important;
+    inset 0 1px 0 rgba(255, 228, 175, 0.18) !important;
 }
+
+@media (min-width: 861px) {
+  .menu-dock {
+    width: auto !important;
+    min-width: 410px;
+    margin: 0 clamp(24px, 4vw, 56px) 22px auto !important;
+    justify-self: end !important;
+  }
+}
+
 .dock-btn {
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  border: 1.5px solid #966d34 !important;
-  border-radius: 7px !important;
+  background: linear-gradient(180deg, rgba(36, 26, 18, 0.72), rgba(19, 13, 9, 0.9)) !important;
+  border: 1px solid rgba(185, 138, 68, 0.26) !important;
+  border-radius: 3px !important;
+  padding: 8px 12px !important;
   box-shadow:
-    0 3px 0 #140a04,
-    inset 0 1px 0 rgba(255, 230, 178, 0.28) !important;
+    0 2px 0 #090604,
+    inset 0 1px 0 rgba(255, 224, 168, 0.12) !important;
   transition: border-color 0.16s ease, transform 0.14s var(--aaa-ease), filter 0.16s ease, box-shadow 0.18s ease !important;
 }
 .dock-btn:hover {
-  border-color: #fde68a !important;
-  filter: brightness(1.1);
+  border-color: var(--gold-leaf) !important;
+  filter: brightness(1.12);
   transform: translateY(-1px);
   box-shadow:
-    0 4px 0 #140a04,
-    0 0 14px rgba(236, 188, 92, 0.24),
-    inset 0 1px 0 rgba(255, 242, 198, 0.38) !important;
+    0 3px 0 #090604,
+    0 0 14px rgba(232, 195, 116, 0.26),
+    inset 0 1px 0 rgba(255, 240, 196, 0.3) !important;
 }
 .dock-btn:active {
   transform: translateY(2px) scale(0.98) !important;
 }
 .dock-lbl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-family: var(--df) !important;
   font-weight: 700 !important;
-  font-size: 14.5px !important;
-  letter-spacing: 0.02em !important;
+  font-size: 16.5px !important;
+  letter-spacing: 0.03em !important;
+  color: var(--ivory) !important;
+}
+.dock-ic {
+  flex: none;
+  color: var(--aaa-brass-bright);
+  opacity: 0.92;
+}
+
+@media (max-width: 860px) {
+  .menu-dock {
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding: 7px 6px max(10px, env(safe-area-inset-bottom, 10px)) !important;
+  }
+  .dock-btn {
+    padding: 7px 4px !important;
+  }
+  .dock-lbl {
+    gap: 4px;
+    font-size: 14px !important;
+  }
+  .dock-ic {
+    width: 14px;
+    height: 14px;
+  }
 }
 
 /* ==========================================================================
-   3. IN-GAME TOP HUD (#hdr) — UNIFORM CARVED WOOD & FACETED JEWEL PIPS
+   3. IN-GAME TOP HUD (#hdr) — WROUGHT-IRON RELIQUARY & JEWEL PIPS
    ========================================================================== */
 #hdr .hs.sks,
 #hdr .hc {
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  border: 1.5px solid #a87d3e !important;
-  border-radius: 10px !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(28, 20, 15, 0.95), rgba(14, 10, 7, 0.98)) !important;
+  border: 1.5px solid rgba(185, 138, 68, 0.52) !important;
+  border-radius: 5px !important;
   box-shadow:
-    0 0 0 1.5px #100804,
-    0 10px 24px rgba(0, 0, 0, 0.86),
-    inset 0 1px 0 rgba(255, 232, 182, 0.28),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.65) !important;
+    0 0 0 1.5px #090604,
+    0 10px 24px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 228, 172, 0.2),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.68) !important;
 }
 #hdr .hs.sks::before {
   height: 1px;
-  background: linear-gradient(90deg, rgba(196, 154, 82, 0.2), rgba(242, 204, 122, 0.62), rgba(196, 154, 82, 0.2));
+  background: linear-gradient(90deg, rgba(185, 138, 68, 0.16), rgba(232, 195, 116, 0.6), rgba(185, 138, 68, 0.16));
 }
 .sk {
-  background: radial-gradient(circle at 50% 25%, rgba(32, 22, 14, 0.96), rgba(14, 9, 6, 0.98));
-  border: 1px solid rgba(154, 114, 58, 0.56);
-  box-shadow: inset 0 1px 0 rgba(255, 232, 184, 0.14), 0 3px 8px rgba(0, 0, 0, 0.65);
+  background: radial-gradient(circle at 50% 25%, rgba(34, 24, 17, 0.96), rgba(14, 10, 7, 0.98));
+  border: 1px solid rgba(180, 140, 74, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 184, 0.14), 0 3px 8px rgba(0, 0, 0, 0.68);
 }
 .sk small {
-  font-family: var(--df) !important;
-  font-weight: 800 !important;
+  font-family: var(--bf) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: lining-nums tabular-nums !important;
 }
 .sk.cur {
-  background: radial-gradient(circle at 50% 28%, rgba(82, 50, 16, 0.96), rgba(26, 15, 7, 0.98));
+  background: radial-gradient(circle at 50% 28%, rgba(102, 54, 16, 0.96), rgba(32, 16, 7, 0.98));
   border-color: #f5ce6c;
   box-shadow:
     0 0 16px rgba(245, 178, 56, 0.45),
@@ -382,29 +615,28 @@ select:focus-visible,
 
 #hdr .lab {
   font-family: var(--df) !important;
-  font-weight: 800 !important;
-  font-size: 19px !important;
+  font-weight: 700 !important;
+  font-size: 20px !important;
   font-variant-numeric: lining-nums tabular-nums !important;
-  font-feature-settings: "lnum" 1, "tnum" 1 !important;
-  letter-spacing: 0.06em !important;
-  color: #f6e4be !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ivory) !important;
 }
 @media (max-width: 760px) {
   #hdr .lab {
-    font-size: 16px !important;
-    letter-spacing: 0.04em !important;
+    font-size: 16.5px !important;
+    letter-spacing: 0.03em !important;
   }
 }
 
-/* Faceted Jewel Round Pips */
+/* Vivid Faceted Jewel Round Pips */
 #hdr .pip {
   width: 16px;
   height: 16px;
-  border: 1.5px solid #9e753b;
-  background: radial-gradient(circle at 38% 35%, #231810, #0d0805);
+  border: 1.5px solid #8a6a38;
+  background: radial-gradient(circle at 38% 35%, #231a13, #0c0907);
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.92),
-    0 1px 0 rgba(255, 232, 184, 0.16);
+    0 1px 0 rgba(255, 232, 184, 0.14);
 }
 #hdr .pip.now {
   border-color: #fbbf24;
@@ -432,102 +664,109 @@ select:focus-visible,
 #hdr .hg .gear {
   font-family: var(--df) !important;
   font-weight: 700 !important;
-  font-size: 14.5px !important;
-  letter-spacing: 0.05em !important;
-  color: #f7ead0 !important;
-  padding: 9px 14px;
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  border: 1.5px solid #9e7438 !important;
-  border-radius: 8px !important;
+  font-size: 16.5px !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ivory) !important;
+  padding: 8px 14px;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(30, 21, 15, 0.95), rgba(14, 10, 7, 0.98)) !important;
+  border: 1.5px solid rgba(185, 138, 68, 0.52) !important;
+  border-radius: 5px !important;
   box-shadow:
-    0 3px 0 #140a04,
-    0 8px 20px rgba(0, 0, 0, 0.82),
-    inset 0 1px 0 rgba(255, 232, 182, 0.28) !important;
+    0 3px 0 #090604,
+    0 8px 20px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(255, 232, 182, 0.18) !important;
   transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.15s var(--aaa-ease), filter 0.16s ease !important;
 }
 #hdr .hg .gear:hover {
-  border-color: var(--aaa-brass-bright) !important;
+  border-color: var(--gold-leaf) !important;
   color: #fffaf0 !important;
   filter: brightness(1.1);
   transform: translateY(-1px);
   box-shadow:
-    0 4px 0 #140a04,
+    0 4px 0 #090604,
     0 10px 24px rgba(0, 0, 0, 0.88),
-    0 0 18px rgba(236, 188, 92, 0.3),
-    inset 0 1px 0 rgba(255, 240, 200, 0.38) !important;
+    0 0 18px rgba(232, 195, 116, 0.28) !important;
 }
 #hdr .hg .gear:active {
   transform: translateY(2px) scale(0.98);
 }
 
 /* ==========================================================================
-   4. HERO PLAQUES (.who) — UNIFORM CARVED OAK & BRASS BEVEL (ZERO JITTER)
+   4. HERO SHRINES (.who) — GOTHIC LANCET ARCH PORTRAITS & WROUGHT-IRON WINGS
    ========================================================================== */
 .who {
-  background: var(--wood-sheen), var(--wood-shade-deep), var(--wood-tex) !important;
-  border: 2px solid #9c743a !important;
-  border-radius: 15px !important;
+  background:
+    var(--corner-tl) top 5px left 6px no-repeat,
+    var(--corner-tr) top 5px right 6px no-repeat,
+    var(--corner-bl) bottom 5px left 6px no-repeat,
+    var(--corner-br) bottom 5px right 6px no-repeat,
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(31, 22, 16, 0.96) 0%, rgba(15, 10, 8, 0.98) 100%) !important;
+  border: 1.5px solid #8c6b39 !important;
+  border-radius: 5px !important;
   box-shadow:
-    0 0 0 2px #100804,
-    0 0 0 3.5px #4e361a,
-    0 14px 32px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 234, 184, 0.3),
-    inset 0 -4px 12px rgba(0, 0, 0, 0.82) !important;
+    0 0 0 2px #090604,
+    0 0 0 3.5px rgba(94, 68, 33, 0.55),
+    0 14px 32px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 228, 175, 0.22),
+    inset 0 -4px 12px rgba(0, 0, 0, 0.84) !important;
 }
 .who > * {
   z-index: 1;
 }
 
 #me.act .who {
-  border-color: #f2c868 !important;
+  border-color: #f0c970 !important;
   box-shadow:
-    0 0 0 2px #100804,
-    0 0 0 3.5px #7a5824,
+    0 0 0 2px #090604,
+    0 0 0 3.5px #8a6428,
     0 16px 34px rgba(0, 0, 0, 0.92),
-    0 0 28px rgba(234, 179, 84, 0.42),
-    inset 0 1px 0 rgba(255, 242, 198, 0.46),
-    inset 0 -4px 12px rgba(0, 0, 0, 0.82) !important;
+    0 0 26px rgba(236, 184, 78, 0.38),
+    inset 0 1px 0 rgba(255, 240, 196, 0.36),
+    inset 0 -4px 12px rgba(0, 0, 0, 0.84) !important;
 }
 
 #opp.act .who {
-  border-color: #d66048 !important;
+  border-color: #d64b4b !important;
   box-shadow:
-    0 0 0 2px #100804,
-    0 0 0 3.5px #63281d,
+    0 0 0 2px #090604,
+    0 0 0 3.5px #6b221e,
     0 16px 34px rgba(0, 0, 0, 0.92),
-    0 0 26px rgba(204, 68, 52, 0.4),
-    inset 0 1px 0 rgba(255, 206, 188, 0.36),
-    inset 0 -4px 12px rgba(0, 0, 0, 0.82) !important;
+    0 0 26px rgba(206, 52, 52, 0.4),
+    inset 0 1px 0 rgba(255, 204, 188, 0.28),
+    inset 0 -4px 12px rgba(0, 0, 0, 0.84) !important;
 }
 
-/* Sculpted Brass Portrait Bezel (.who .av) */
+/* Gothic Cathedral Lancet Arch Portrait Frame */
 .who .av {
-  border-radius: 11px !important;
+  border-radius: 50% 50% 6px 6px / 34% 34% 6px 6px !important;
   box-shadow:
-    0 0 0 2px #100804,
-    0 0 0 3.5px #b88a44,
+    0 0 0 2px #090604,
+    0 0 0 3.5px #b98a44,
     0 12px 26px rgba(0, 0, 0, 0.94) !important;
   transition: transform 0.18s var(--aaa-ease), box-shadow 0.22s ease !important;
 }
 #me.act .who .av {
   box-shadow:
-    0 0 0 2px #100804,
+    0 0 0 2px #090604,
     0 0 0 3.5px #f4d078,
-    0 0 20px rgba(234, 179, 84, 0.46),
+    0 0 22px rgba(234, 179, 84, 0.48),
     0 12px 26px rgba(0, 0, 0, 0.94) !important;
 }
 #opp.act .who .av {
   box-shadow:
-    0 0 0 2px #100804,
-    0 0 0 3.5px #da6652,
-    0 0 18px rgba(208, 66, 54, 0.42),
+    0 0 0 2px #090604,
+    0 0 0 3.5px #d9534f,
+    0 0 20px rgba(210, 56, 56, 0.46),
     0 12px 26px rgba(0, 0, 0, 0.94) !important;
 }
 .who .av:hover {
   transform: scale(1.05);
 }
 
-/* Frameless Hero Power Icons (no outer border/clipping so .hp-dot renders cleanly) */
+/* Frameless Hero Power Icons */
 .who .hp-btn {
   overflow: visible !important;
   border: none !important;
@@ -544,43 +783,53 @@ select:focus-visible,
   transform: none;
 }
 
-/* Engraved Cinzel Hero Typography & Sculpted Score Total */
+/* Engraved Blackletter Hero Names & Clearance */
+.who .nm {
+  padding: 0 10px 0 6px !important;
+  overflow: hidden;
+}
 .who .nm b {
   font-family: var(--df) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.055em !important;
-  color: #faf0d8 !important;
+  font-size: clamp(20px, 2.8dvh, 27px) !important;
+  letter-spacing: 0.03em !important;
+  color: var(--ivory) !important;
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.96) !important;
 }
 .who .meta.nick {
   font-family: var(--bf) !important;
   font-weight: 600 !important;
-  color: #cbb99a !important;
+  font-size: 14.5px !important;
+  color: var(--vellum) !important;
   letter-spacing: 0.02em;
+  padding-inline: 5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .who .tot small {
-  font-family: var(--df) !important;
+  font-family: var(--cf) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.15em !important;
+  letter-spacing: 0.14em !important;
   color: #d6bf96 !important;
 }
 .who .tot b,
 .who .tot .pq {
-  font-family: 'Lora', Georgia, serif !important;
+  font-family: var(--bf) !important;
   font-weight: 700 !important;
   font-variant-numeric: lining-nums tabular-nums !important;
-  font-feature-settings: "lnum" 1, "tnum" 1 !important;
   color: #fff8e4 !important;
   text-shadow:
     0 2px 6px rgba(0, 0, 0, 0.96),
     0 0 14px rgba(236, 194, 112, 0.28) !important;
 }
 .who .tot .pq {
-  font-family: 'Cinzel', serif !important;
+  font-family: var(--cf) !important;
 }
 .who .tot.bust b,
 .who .tot.bust .pq {
-  color: #dc5b5f !important;
+  color: #ec6468 !important;
   text-shadow:
     0 2px 6px rgba(0, 0, 0, 0.96),
     0 0 14px rgba(176, 36, 44, 0.62) !important;
@@ -595,49 +844,118 @@ select:focus-visible,
 }
 
 /* ==========================================================================
-   5. CENTER BATTLEFIELD (#fx), TURN ORB (#pass), DECK & CHRONOMETERS
+   5. CENTER BATTLEFIELD (#fx), STAMPED WAX PASS SEAL & ASTROLABE CLOCKS
    ========================================================================== */
 #fx::before {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(196, 154, 82, 0.24) 15%, rgba(242, 204, 122, 0.6) 50%, rgba(196, 154, 82, 0.24) 85%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(185, 138, 68, 0.22) 15%, rgba(232, 195, 116, 0.62) 50%, rgba(185, 138, 68, 0.22) 85%, transparent 100%);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), 0 0 10px rgba(212, 168, 85, 0.2);
 }
 
 #fx .deck b {
-  font-family: var(--df) !important;
-  font-weight: 800 !important;
+  font-family: var(--bf) !important;
+  font-weight: 700 !important;
+  background: radial-gradient(circle at 35% 32%, #31241a 0%, #17100b 62%, #0a0705 100%) !important;
   border-color: #dfb25c !important;
   box-shadow:
-    0 0 0 2px #120904,
+    0 0 0 2px #090604,
     0 6px 14px rgba(0, 0, 0, 0.92),
-    inset 0 1px 3px rgba(255, 232, 178, 0.34) !important;
+    inset 0 1px 3px rgba(255, 232, 178, 0.28) !important;
 }
 
+/* Stamped Crimson Sealing-Wax Medallion (#pass) */
 #fx #pass {
   font-family: var(--df) !important;
   font-weight: 800 !important;
-  letter-spacing: 0.065em !important;
+  letter-spacing: 0.05em !important;
+  background:
+    radial-gradient(circle at 34% 28%, #be2632 0%, #7d121b 52%, #3d060a 100%) !important;
+  border: 2px solid #e8c374 !important;
+  color: #fff6e2 !important;
+  text-shadow: 0 2px 5px #000, 0 0 10px rgba(250, 226, 168, 0.35) !important;
+  box-shadow:
+    0 0 0 3px #140507,
+    0 0 0 5px rgba(185, 138, 68, 0.62),
+    0 14px 28px rgba(0, 0, 0, 0.94),
+    0 0 20px rgba(166, 27, 38, 0.4),
+    inset 0 0 0 5px rgba(242, 206, 130, 0.22),
+    inset 0 0 0 7px rgba(42, 4, 7, 0.72),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.65) !important;
+}
+#fx #pass:disabled {
+  background: radial-gradient(circle at 36% 30%, #2a2019 0%, #16100c 60%, #0b0806 100%) !important;
+  border-color: #6b5230 !important;
+  color: #a9977b !important;
+  box-shadow:
+    0 0 0 3px #090604,
+    0 0 0 5px rgba(94, 68, 33, 0.45),
+    0 10px 22px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 5px rgba(185, 138, 68, 0.12) !important;
+}
+#fx #pass:hover:not(:disabled) {
+  border-color: var(--gold-leaf) !important;
+  transform: scale(1.06) !important;
+  box-shadow:
+    0 0 0 3px #140507,
+    0 0 0 5px #e8c374,
+    0 0 28px rgba(216, 57, 69, 0.55),
+    0 14px 28px rgba(0, 0, 0, 0.94),
+    inset 0 0 0 5px rgba(250, 226, 168, 0.32),
+    inset 0 0 0 7px rgba(42, 4, 7, 0.72) !important;
 }
 #fx #pass:active:not(:disabled) {
-  transform: scale(0.96) !important;
+  transform: scale(0.95) !important;
 }
 
+.side-clock {
+  background:
+    repeating-conic-gradient(from -2deg, rgba(200, 155, 75, 0.28) 0deg 3deg, transparent 3deg 30deg),
+    radial-gradient(circle at 38% 30%, #2c2118 0%, #150f0b 68%, #0a0705 100%) !important;
+  border-color: #8c6b39 !important;
+}
 .side-clock .sc-val b {
-  font-family: var(--df) !important;
-  font-weight: 800 !important;
+  font-family: var(--bf) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: lining-nums tabular-nums !important;
+}
+
+@media (max-width: 760px) {
+  .side-clocks {
+    right: 6px !important;
+  }
+  #fx .cl {
+    margin-left: 4px !important;
+  }
+  .who .nm b {
+    font-size: clamp(16px, 2.3dvh, 20px) !important;
+    line-height: 1.05 !important;
+  }
+  .who .meta.nick {
+    font-size: 12.5px !important;
+    margin-top: 2px !important;
+  }
 }
 
 /* ==========================================================================
-   6. CARDS, SHARP LAG-FREE HAND HOVER, LOG & PROMPT
+   6. CARDS, DESKTOP HAND CLEARANCE (#hand), LOG & PROMPT
    ========================================================================== */
+@media (min-width: 761px) {
+  #hand {
+    bottom: 10px !important;
+  }
+  #hand .j:not(.dim):not(.drag-source-hidden).hovered,
+  #hand .j.pinned:not(.drag-source-hidden) {
+    transform: translateX(-50%) translateY(-22px) rotate(0deg) !important;
+  }
+}
+
 .cards .c {
   box-shadow:
-    0 10px 22px rgba(0, 0, 0, 0.82),
-    0 2px 5px rgba(0, 0, 0, 0.9),
+    0 10px 22px rgba(0, 0, 0, 0.84),
+    0 2px 5px rgba(0, 0, 0, 0.92),
     inset 0 1px 0 rgba(255, 238, 198, 0.18);
 }
 
-/* Replace GPU-heavy blur(2.5px) on unhovered hand cards with crisp dimming */
 #hand:has(.j.hovered) .jslot:not(:has(.j.hovered)) .j,
 #hand:has(.j.pinned) .jslot:not(:has(.j.pinned)) .j {
   filter: brightness(0.68) saturate(0.82) !important;
@@ -645,108 +963,172 @@ select:focus-visible,
 }
 
 #glog.glog {
-  background: var(--wood-shade-deep), var(--wood-tex) !important;
-  border: 1.5px solid #9c743a !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(26, 19, 14, 0.94), rgba(14, 10, 7, 0.97)) !important;
+  border: 1px solid rgba(185, 138, 68, 0.45) !important;
   box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.84),
-    inset 0 1px 0 rgba(255, 230, 178, 0.22) !important;
+    0 12px 28px rgba(0, 0, 0, 0.86),
+    inset 0 1px 0 rgba(255, 230, 178, 0.18) !important;
 }
 #glog .glog-title {
   font-family: var(--df) !important;
-  letter-spacing: 0.075em !important;
+  letter-spacing: 0.05em !important;
 }
 
 .pr-box {
-  background: var(--wood-sheen), var(--wood-shade-deep), var(--wood-tex) !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(28, 20, 14, 0.96), rgba(14, 10, 7, 0.98)) !important;
   border: 1.5px solid #d4a652 !important;
   box-shadow:
-    0 0 0 2px #100804,
+    0 0 0 2px #090604,
     0 18px 42px rgba(0, 0, 0, 0.94),
-    0 0 26px rgba(212, 168, 85, 0.28),
-    inset 0 1px 0 rgba(255, 236, 190, 0.3) !important;
+    0 0 26px rgba(212, 168, 85, 0.24),
+    inset 0 1px 0 rgba(255, 236, 190, 0.24) !important;
 }
 .pr-title {
   font-family: var(--df) !important;
-  letter-spacing: 0.06em !important;
+  letter-spacing: 0.04em !important;
 }
 
 /* ==========================================================================
-   7. CARVED WOOD GRIMOIRE MODALS (#m, #mb, .ps-card) — UNIFORM WOOD TONE
+   7. ILLUMINATED GRIMOIRE MODALS (#m, #mb, #mb.inv-mode, .ps-card)
    ========================================================================== */
 #m {
-  background: radial-gradient(circle at 50% 45%, rgba(18, 12, 8, 0.76) 0%, rgba(6, 4, 3, 0.92) 100%);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background: radial-gradient(circle at 50% 44%, rgba(18, 13, 9, 0.78) 0%, rgba(6, 4, 3, 0.93) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
+
 #mb:not(.end-mode) {
-  border: 2px solid #b48542 !important;
-  border-radius: 13px !important;
+  border: 1.5px solid #b98a44 !important;
+  border-radius: 5px !important;
   background:
-    radial-gradient(90% 42% at 50% 0%, rgba(255, 220, 148, 0.12), transparent 72%),
-    linear-gradient(180deg, rgba(20, 12, 7, 0.68) 0%, rgba(10, 6, 3, 0.84) 100%),
-    var(--wood-tex) !important;
+    var(--corner-tl) top 8px left 8px no-repeat,
+    var(--corner-tr) top 8px right 8px no-repeat,
+    var(--corner-bl) bottom 8px left 8px no-repeat,
+    var(--corner-br) bottom 8px right 8px no-repeat,
+    radial-gradient(90% 42% at 50% 0%, rgba(232, 195, 116, 0.09), transparent 72%),
+    var(--ledger-grain),
+    linear-gradient(180deg, #1e1610 0%, #100b08 100%) !important;
   box-shadow:
-    0 0 0 2.5px #100804,
-    0 0 0 4.5px #664720,
+    0 0 0 2px #090604,
+    0 0 0 3.5px rgba(138, 102, 48, 0.45),
     0 28px 68px rgba(0, 0, 0, 0.96),
-    inset 0 1px 0 rgba(255, 234, 184, 0.28),
-    inset 0 0 36px rgba(0, 0, 0, 0.74) !important;
+    inset 0 1px 0 rgba(255, 234, 184, 0.2),
+    inset 0 0 36px rgba(0, 0, 0, 0.76) !important;
 }
+
 #mb:not(.end-mode)::before {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 9px 14px !important;
-  line-height: 1 !important;
-  background: linear-gradient(90deg, rgba(16, 10, 5, 0.85) 0%, rgba(62, 38, 18, 0.88) 50%, rgba(16, 10, 5, 0.85) 100%) !important;
-  border-bottom: 1px solid rgba(212, 168, 85, 0.45) !important;
-  font-family: var(--df) !important;
-  font-weight: 800 !important;
-  font-size: 13.5px !important;
-  letter-spacing: 0.22em !important;
-  color: #f4d898 !important;
+  display: none !important;
 }
+
 #mb h3 {
   font-family: var(--df) !important;
   font-weight: 800 !important;
-  letter-spacing: 0.055em !important;
+  font-size: 28px !important;
+  letter-spacing: 0.03em !important;
+  color: var(--ivory) !important;
   text-wrap: balance;
 }
 
-.ps-card,
-.ps-card.ps-card-main,
-.ps-card.ps-d-hard,
-.ps-card.ps-d-imp,
-.ps-card.ps-sp-vault,
-.ps-card.ps-sp-cursed,
-.ps-card.ps-sp-puzzle {
-  background: var(--wood-sheen), var(--wood-shade), var(--wood-tex) !important;
-  border: 1.5px solid #a87d3e !important;
-  border-radius: 9px !important;
-  box-shadow:
-    0 4px 0 #140a04,
-    0 8px 18px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 232, 182, 0.28) !important;
-  transition: transform 0.15s var(--aaa-ease), border-color 0.18s ease, box-shadow 0.2s ease, filter 0.16s ease !important;
-}
-.ps-card.ps-card-main {
-  border-color: #e6bb5c !important;
-}
-.ps-card:hover {
-  transform: translateY(-2px);
-  border-color: #fde68a !important;
-  filter: brightness(1.08);
-}
-.ps-card b {
+/* Inventory Reliquary Alcoves */
+#mb.inv-mode .inv-head h3 {
   font-family: var(--df) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.045em !important;
+  font-size: 28px !important;
 }
-.ps-card small {
+#mb.inv-mode .inv-head p {
   font-family: var(--bf) !important;
-  color: #dfd0b4 !important;
+  font-size: 15px !important;
+  color: var(--vellum) !important;
+}
+#mb.inv-mode .inv-tab {
+  font-family: var(--df) !important;
+  font-size: 15px !important;
+  letter-spacing: 0.03em !important;
+  border-radius: 0 !important;
+  border: none !important;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%, 0 6px);
+  background: rgba(24, 17, 12, 0.94) !important;
+  color: var(--vellum-dim) !important;
+}
+#mb.inv-mode .inv-tab.act {
+  background: linear-gradient(180deg, rgba(114, 72, 24, 0.92), rgba(52, 32, 11, 0.98)) !important;
+  color: #fff6de !important;
+  box-shadow: inset 0 -2px 0 var(--aaa-brass-bright) !important;
+}
+#mb.inv-mode .inv-card {
+  border-radius: 4px !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(31, 22, 16, 0.95), rgba(16, 11, 8, 0.98)) !important;
+  border: 1px solid rgba(185, 138, 68, 0.38) !important;
+}
+#mb.inv-mode .inv-card.sel {
+  border-color: var(--aaa-brass-bright) !important;
+  background:
+    var(--ledger-grain),
+    linear-gradient(180deg, rgba(64, 42, 18, 0.92), rgba(24, 15, 9, 0.98)) !important;
+  box-shadow: 0 0 20px rgba(232, 195, 116, 0.26), inset 0 0 14px rgba(232, 195, 116, 0.1) !important;
+}
+#mb.inv-mode .inv-stage {
+  border-radius: 50% 50% 4px 4px / 18% 18% 4px 4px !important;
+  background: radial-gradient(circle at 50% 45%, rgba(44, 31, 22, 0.72), rgba(10, 7, 5, 0.95)) !important;
+  border-color: rgba(185, 138, 68, 0.24) !important;
 }
 
+/* Mode & Hero Selection Cards */
+.ps-card,
+.ps-card.ps-d-hard,
+.ps-card.ps-sp-vault,
+.ps-card.ps-sp-cursed,
+.ps-card.ps-sp-puzzle,
+.hero-pick-card {
+  background:
+    var(--ledger-grain),
+    linear-gradient(175deg, #241a13 0%, #130d09 100%) !important;
+  border: 1.5px solid rgba(185, 138, 68, 0.5) !important;
+  border-radius: 4px !important;
+  box-shadow:
+    0 4px 0 #090604,
+    0 10px 22px rgba(0, 0, 0, 0.84),
+    inset 0 1px 0 rgba(255, 228, 172, 0.18) !important;
+  transition: transform 0.15s var(--aaa-ease), border-color 0.18s ease, box-shadow 0.2s ease, filter 0.16s ease !important;
+}
+.ps-card.ps-card-main,
+.ps-card.ps-d-imp {
+  background:
+    var(--ledger-grain),
+    linear-gradient(165deg, #74121d 0%, #440910 60%, #240408 100%) !important;
+  border-color: #e6bb5c !important;
+}
+.ps-card:hover,
+.hero-pick-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-leaf) !important;
+  filter: brightness(1.08);
+}
+.ps-card b,
+.hpc-name {
+  font-family: var(--df) !important;
+  font-weight: 700 !important;
+  font-size: 20px !important;
+  letter-spacing: 0.03em !important;
+}
+.ps-card small,
+.hpc-desc {
+  font-family: var(--bf) !important;
+  font-size: 14.5px !important;
+  color: var(--vellum) !important;
+}
+.hpc-av {
+  border-radius: 50% 50% 4px 4px / 28% 28% 4px 4px !important;
+}
+
+/* ==========================================================================
+   8. REDUCED MOTION ACCESSIBILITY
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .play-card::after {
     display: none !important;
@@ -755,6 +1137,7 @@ select:focus-visible,
   .play-card,
   .dock-btn,
   .ps-card,
+  .hero-pick-card,
   .who .av,
   #fx #pass {
     transition: none !important;

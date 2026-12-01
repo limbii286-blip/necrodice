@@ -49,7 +49,7 @@
 
   window.draw3DD20 = function(cv, rx, ry, rz, targetNum, isRolling, isCrit, isFail, scaleMult, textPopMult, overrideNum) {
     if (!cv) return;
-    const ctx = cv.getContext('2d');
+    const ctx = cv._ctx || (cv._ctx = cv.getContext('2d'));
     const w = cv.width, h = cv.height;
     ctx.clearRect(0, 0, w, h);
 
@@ -94,15 +94,20 @@
     // Painter's algorithm: sort by depth
     faceData.sort((a, b) => a.zDepth - b.zDepth);
 
-    // Ambient shadow under die (radial gradient instead of slow ctx.filter blur on mobile)
+    // Ambient shadow under die (cached radial gradient per radius)
     ctx.save();
     ctx.translate(cx, cy + baseScale * 0.95);
     ctx.scale(1, 0.30);
-    const shR = baseScale * 0.85;
-    const shG = ctx.createRadialGradient(0, 0, shR * 0.12, 0, 0, shR);
-    shG.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
-    shG.addColorStop(0.6, 'rgba(0, 0, 0, 0.28)');
-    shG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    const shR = Math.round(baseScale * 0.85);
+    let shG = cv._shG;
+    if (!shG || cv._shR !== shR) {
+      shG = ctx.createRadialGradient(0, 0, shR * 0.12, 0, 0, shR);
+      shG.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
+      shG.addColorStop(0.6, 'rgba(0, 0, 0, 0.28)');
+      shG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      cv._shG = shG;
+      cv._shR = shR;
+    }
     ctx.fillStyle = shG;
     ctx.beginPath();
     ctx.arc(0, 0, shR, 0, Math.PI * 2);
@@ -228,16 +233,16 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        // Gold relief text with engraving shadow & subtle burst glow when popping
+        // Gold relief text with fast engraved offset (shadowBlur only on landed target pop)
         if (isTargetFace && textPop > 1.05) {
           ctx.shadowColor = isCrit ? 'rgba(255, 235, 120, 0.95)' : isFail ? 'rgba(255, 60, 60, 0.85)' : numGlow;
           ctx.shadowBlur = 10 * textPop;
+          ctx.shadowOffsetX = 1;
+          ctx.shadowOffsetY = 2;
         } else {
-          ctx.shadowColor = skin === 'bone' || skin === 'gold' ? 'rgba(255, 245, 220, 0.35)' : 'rgba(0, 0, 0, 0.9)';
-          ctx.shadowBlur = 4;
+          ctx.fillStyle = (skin === 'bone' || skin === 'gold') ? 'rgba(255, 245, 220, 0.35)' : 'rgba(0, 0, 0, 0.85)';
+          ctx.fillText(numStr, 1, 2);
         }
-        ctx.shadowOffsetX = 1;
-        ctx.shadowOffsetY = 2;
         ctx.fillStyle = isCrit ? '#ffffff' : (isTargetFace && textPop > 1.05 && skin !== 'bone' && skin !== 'gold') ? '#fff8db' : numColor;
         ctx.fillText(numStr, 0, 0);
 

@@ -2143,6 +2143,30 @@ body.dragging-joker #fx::after {
   border-color: #ffe89e;
   box-shadow: 0 22px 44px rgba(0, 0, 0, 0.95), 0 0 34px rgba(94, 194, 126, 0.85);
 }
+.deck-drag-ghost.returning {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+}
+.deck-drag-ghost.return-zone,
+.joker-drag-ghost.return-zone {
+  border-color: #e8c374;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.88), 0 0 24px rgba(232, 195, 116, 0.72);
+  opacity: 0.92;
+}
+#deck.return-target {
+  box-shadow: 0 0 0 2px #f2d28b, 0 0 24px rgba(232, 195, 116, 0.72) !important;
+  transform: scale(1.06);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+#hand.return-target::before {
+  content: "";
+  position: absolute;
+  inset: -10px -16px -4px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(232, 195, 116, 0.65);
+  background: radial-gradient(ellipse at 50% 60%, rgba(232, 195, 116, 0.14), transparent 72%);
+  pointer-events: none;
+}
 
 .joker-drag-ghost {
   position: fixed;
@@ -5057,7 +5081,7 @@ body.cb .tut-task { color: #e0f2fe; background: rgba(2, 132, 199, 0.24); border-
 /* ==========================================================================
    OYUN SONU: HEARTHSTONE TARZI YÜZEN ZAFER / YENİLGİ ARMASI & İSTATİSTİKLER
    ========================================================================== */
-#m:has(#mb.end-mode) {
+#m:not([hidden]):has(#mb.end-mode) {
   background: radial-gradient(circle at 50% 44%, rgba(16, 12, 18, 0.86) 0%, rgba(5, 4, 7, 0.95) 100%) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -5389,7 +5413,7 @@ body.cb .tut-task { color: #e0f2fe; background: rgba(2, 132, 199, 0.24); border-
   gap: 10px !important;
 }
 @media (max-width: 760px) {
-  #m:has(#mb.end-mode) {
+  #m:not([hidden]):has(#mb.end-mode) {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -5397,19 +5421,21 @@ body.cb .tut-task { color: #e0f2fe; background: rgba(2, 132, 199, 0.24); border-
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    padding: max(8px, env(safe-area-inset-top)) 8px max(28px, env(safe-area-inset-bottom)) !important;
+    padding: max(4px, env(safe-area-inset-top)) 8px max(24px, env(safe-area-inset-bottom)) !important;
   }
   #mb.end-mode {
     max-height: none !important;
     height: auto !important;
-    margin: auto 0 !important;
+    margin: 0 auto auto !important;
     overflow: visible !important;
-    padding: 6px 8px 12px !important;
+    padding: 0 8px 14px !important;
   }
   .hs-crest-stage {
-    width: min(48vw, 185px) !important;
+    width: min(78vw, 304px) !important;
+    margin-top: -6px !important;
   }
   .hs-wood-plaque {
+    margin-top: -12px !important;
     padding: 6px 22px !important;
     font-size: 18px !important;
   }
@@ -5440,9 +5466,9 @@ body.cb .tut-task { color: #e0f2fe; background: rgba(2, 132, 199, 0.24); border-
     margin-top: 2px !important;
   }
   #mb.end-mode .btn {
-    min-height: 36px !important;
-    padding: 6px 12px !important;
-    font-size: 14px !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    font-size: 14.5px !important;
   }
   .end-crest {
     width: 48px;
@@ -7812,6 +7838,11 @@ html, body, button, input, select, textarea, b, span, div, i, small, p, h1, h2, 
 .lb-title-tag {
   color: #f3c86b;
   font-weight: 600;
+}
+.lb-prev-tag {
+  color: #c9b48a;
+  font-weight: 600;
+  opacity: 0.9;
 }
 .pr-scroll-box {
   display: flex;

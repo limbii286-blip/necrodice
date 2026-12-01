@@ -562,7 +562,7 @@ function anim(){ // Baldur's Gate 3 tarzı kırmızı 3D D20 ölüm zarı & bera
                     row.appendChild(ab);
                   }
                   if(mo){mo.style.visibility='';row.appendChild(mo)}
-                  if(mx){mx.style.visibility='';row.appendChild(mx)}
+                  if(mx){mx.style.visibility='';mx.disabled=false;mx.onclick=exitGame;row.appendChild(mx)}
                 }
                 const gSave=mb.querySelector('#end-save-guest');
                 if(gSave){gSave.onclick=()=>{snd('click');mb.classList.remove('end-mode');openAuthModal('register',true)}}
@@ -2166,7 +2166,7 @@ const HP_IC={
   v:hpImg('v'),
   u:hpImg('u')
 };
-function start(){hiPreload();setMusic('game');try{document.body.classList.remove('dead')}catch(e){}glogOpen=false;glogLastSig='';LAST_MATCH_HIST=[];rematchReady=[false,false];rematchHeroes=[null,null];deathContReady=[false,false];deathContGo=null;const botPool=HEROES.filter(h=>!h.bossOnly||DIFF==='imp').map(h=>h.id),oppH=(VAULT_RUN&&VAULT_RUN.oppHero)?VAULT_RUN.oppHero:(MODE=='bot'?botPool[Math.floor(Math.random()*botPool.length)]:(OPP_HERO||'n'));G={u:0,bo:0,log:[],over:false,used:[],av:[MY_HERO,oppH],hero:[MY_HERO,oppH],uRevived:[false,false],vampUsed:[false,false],cWins:[0,0],vampBurn:null,mast:[0,0]};prevAv[0]=prevAv[1]=undefined;prevHpAnim=[false,false];lastThiefSeq=0;newBO3(G);deal(G);if(MODE==='bot'&&typeof startBotSpectateHost==='function')startBotSpectateHost();if(learning())armPick();sayT='';sayAt=0;botGen++;thinkOn=false;talk('hello',2);R();runAfterDeal(G)}
+function start(){leaving=false;hiPreload();setMusic('game');try{document.body.classList.remove('dead')}catch(e){}glogOpen=false;glogLastSig='';LAST_MATCH_HIST=[];rematchReady=[false,false];rematchHeroes=[null,null];deathContReady=[false,false];deathContGo=null;const botPool=HEROES.filter(h=>!h.bossOnly||DIFF==='imp').map(h=>h.id),oppH=(VAULT_RUN&&VAULT_RUN.oppHero)?VAULT_RUN.oppHero:(MODE=='bot'?botPool[Math.floor(Math.random()*botPool.length)]:(OPP_HERO||'n'));G={u:0,bo:0,log:[],over:false,used:[],av:[MY_HERO,oppH],hero:[MY_HERO,oppH],uRevived:[false,false],vampUsed:[false,false],cWins:[0,0],vampBurn:null,mast:[0,0]};prevAv[0]=prevAv[1]=undefined;prevHpAnim=[false,false];lastThiefSeq=0;newBO3(G);deal(G);if(MODE==='bot'&&typeof startBotSpectateHost==='function')startBotSpectateHost();if(learning())armPick();sayT='';sayAt=0;botGen++;thinkOn=false;talk('hello',2);R();runAfterDeal(G)}
 
 /* ---------- ARAYÜZ ---------- */
 const cand=()=>P?opts(G,0,P.ks[P.pk.length]):[];
@@ -2989,8 +2989,7 @@ function R(){
   }
   $('#hand').classList.toggle('joker-locked',!!(S.noJ&&S.noJ[0]));
   syncHandEl($('#hand'),S.hand[0]||[],isSpec,k,my,S);
-  syncMobileHandPos();
-  requestAnimationFrame(syncMobileHandPos);
+  scheduleSyncMobileHandPos();
   if(pendingThief)playThiefStealAnim(pendingThief);
   count(document.querySelector('#me .tot b'),lastTot[0],mt);count(document.querySelector('#opp .tot b'),lastTot[1],ot);lastTot=[mt,ot];
   (S.pj||[]).forEach(e=>seenE.add(e.uid));S.hand[0].forEach(id=>hiLoad(id));
@@ -3430,7 +3429,7 @@ function preview(id,use,note,back){ // jokeri büyük göster: Kullan / Kapat
   $('#pc').onclick=()=>{if(back)return back();$('#m').hidden=true;lock=false;if(G)R()};
   if(use)$('#pu').onclick=()=>{$('#m').hidden=true;lock=false;startJoker(id)};
 }
-function codex(){box(`<h3>${tr('Joker Kodeksi','Joker Codex')}</h3><div class="cdx">${range(24).map(i=>`<img src="${IMG.j[i]}" data-k="${i}" alt="${J[i]}">`).join('')}</div>`);
+function codex(){box(`<h3>${tr('Joker Kodeksi','Joker Codex')}</h3><div class="cdx">${range(25).map(i=>`<img src="${IMG.j[i]}" data-k="${i}" alt="${J[i]}">`).join('')}</div>`);
   document.querySelectorAll('#mb .cdx img').forEach(im=>{hi(im,+im.dataset.k);im.onclick=()=>preview(+im.dataset.k,false,BLOCK.has(+im.dataset.k)?tr('Etkisiz kılınabilir','Can be negated'):tr('Etkisiz kılınamaz','Cannot be negated'),codex)})}
 function guide(){
   if(isEn()){
@@ -3441,44 +3440,48 @@ function guide(){
     <p class="gd">At the end of each round, bring the sum of your open and hidden number cards closer to the <b>target number</b> (default <b>21</b>) than your opponent without going over. Exceeding the target busts you; if both players bust, the round ends in a tie.</p>
   </div>
   <div class="gd-sec">
-    <h4 class="gd-h">2. Starting Hand &amp; Cards</h4>
-    <p class="gd">Each round deals <b>1 open</b> and <b>1 hidden</b> number card from <b>1–11</b>. The player with the smaller open card acts first. Tap your own hidden card anytime to peek at its value; your opponent's hidden card stays secret until the round ends.</p>
-    <p class="gd">Each player starts a duel with <b>4 Jokers</b> (the Sorcerer starts every duel with the <b>Thief</b> Joker as their 4th card). After a tied round, both players draw 1 new Joker.</p>
+    <h4 class="gd-h">2. Starting Hand &amp; Number Deck</h4>
+    <p class="gd">Every round uses a fresh deck of unique numbers <b>1–11</b>. Each player is dealt <b>1 open</b> and <b>1 hidden</b> card; the player with the smaller open card acts first. Tap your own hidden card anytime to peek at it; your opponent's hidden card stays secret until the round ends.</p>
+    <p class="gd">Each player starts a duel with <b>4 Jokers</b> (the <b>Sorcerer</b> starts every duel with the <b>Thief</b> Joker as their 4th card). After a tied round (before the duel ends), both players draw 1 new Joker.</p>
   </div>
   <div class="gd-sec">
-    <h4 class="gd-h">3. On Your Turn</h4>
+    <h4 class="gd-h">3. Controls &amp; On Your Turn</h4>
     <ul class="gd-ul">
-      <li><b>Chess Clock (33s):</b> Your clock ticks only on your turn (with a 5s grace period at the start of a round). Running out of time does not lose the game — it automatically passes your turn.</li>
-      <li><b>Draw a Card:</b> Tap or drag from the deck to draw as many open number cards as you want.</li>
-      <li><b>Play a Joker:</b> You may play up to <b>2 Jokers</b> per round (the Thief Joker ignores this limit). Drag a Joker onto the table or tap it and press <b>Use</b>.</li>
-      <li><b>Hero Power:</b> If your hero has an active power, tap the emblem next to your portrait on your turn. Passive powers trigger automatically.</li>
-      <li><b>Pass / End Round:</b> Passing after your opponent has passed (without drawing, playing a Joker, or using a power) becomes <b>End Round</b> and reveals all hidden cards.</li>
+      <li><b>Turn Clock (33s):</b> Each turn gives <b>33 seconds</b> (with a 5s round-start grace period) and resets when the turn passes. Running out of time does not lose the game — it automatically passes your turn.</li>
+      <li><b>Draw a Number Card:</b> Tap the deck or drag a card out onto the table to draw as many open cards as you want. Dragging it back onto the deck cancels and returns it.</li>
+      <li><b>Play a Joker (Max 2/Round):</b> You may play up to <b>2 Jokers</b> per round (including <b>Thief</b>). On desktop, drag a Joker onto the table (or click once to hold and click the table to play); drag it back to your hand or deck to return it. On mobile, tap a Joker to open the <b>Joker Fan</b>, swipe to inspect live total previews, drag upward to play, or drag back down to return.</li>
+      <li><b>Hero Power:</b> Active powers can be triggered once per duel from the emblem next to your portrait on your turn (the Cursed Merchant unlocks after 3 round wins). Passive powers work automatically.</li>
+      <li><b>Pass / End Round:</b> Passing after your opponent passed without acting becomes <b>End Round</b> and reveals all hidden cards.</li>
     </ul>
   </div>
   <div class="gd-sec">
     <h4 class="gd-h">4. Duels &amp; The Death Dice (D20)</h4>
-    <p class="gd">Each duel is a best of <b>3 rounds</b> (win = <b>1</b> pt, tie = <b>0.5</b> pt). If points are tied after 3 rounds, the player with fewer remaining Jokers loses; if still tied, dice decide.</p>
-    <p class="gd">The loser of a duel rolls the crimson <b>D20 Death Dice</b>. Rolling below the threshold means death and losing the match. The threshold rises after each survived duel: <b>4 → 8 → 14 → 18</b>.</p>
+    <p class="gd">Each duel is best of <b>3 rounds</b> (win = <b>1</b> pt, tie = <b>0.5</b> pt; first to <b>2</b> wins). If points are tied after 3 rounds, the player with more remaining Jokers wins; if still tied, a <b>D20 tiebreaker</b> decides.</p>
+    <p class="gd">The loser of a duel rolls the crimson <b>D20 Death Dice</b>. Rolling below the threshold means death and losing the match. Thresholds rise each survived duel: <b>4 → 8 → 14 → 18</b>.</p>
   </div>
   <div class="gd-sec">
-    <h4 class="gd-h">5. Table &amp; Center Seal</h4>
-    <p class="gd">The center seal displays the current <b>target</b>. The red slot on the left holds your opponent's played Jokers; the green slot on the right holds yours. Hover or tap them to inspect their effects.</p>
+    <h4 class="gd-h">5. Played Jokers Strip</h4>
+    <p class="gd">Played Jokers appear in the center strip: <b>Gold-bordered</b> chips are yours, <b>Red-bordered</b> chips are your opponent's. Hover (or tap on mobile) any chip to inspect it. Dashed chips are spent Instants; dimmed/gray chips were negated or superseded.</p>
   </div>
   <div class="gd-sec">
     <h4 class="gd-h">6. Block Jokers <span class="gd-tag">Can Be Negated</span></h4>
-    <p class="gd">Remain active on the table until the end of the round. Only this group can be cancelled with <b>Negate Joker</b>:</p>
+    <p class="gd">Remain active until the end of the round. Only this group can be cancelled with <b>Negate Joker</b> (or stolen by <b>Thief</b>):</p>
     <ul class="gd-ul">
-      <li><b>Odds ×2 / Evens ÷2:</b> Doubles all odd cards or halves all even cards on the table.</li>
+      <li><b>Odds ×2 / Evens ÷2:</b> Doubles all odd cards or halves all even cards on the table (applied after <b>Card → 0 / 12</b>; each card is affected at most once).</li>
       <li><b>+5 / −5:</b> Adds or subtracts 5 from your own total only.</li>
-      <li><b>Target 27 / 24 / 17 / 15 &amp; Lowest wins:</b> Share the target slot; the most recently played replaces the previous one.</li>
-      <li><b>Hidden cards = 0 / Hidden cards ×2:</b> Changes how hidden cards contribute to totals.</li>
-      <li><b>Deck count ±:</b> Adds or subtracts the number of remaining cards in the deck from your total.</li>
+      <li><b>Target 27 / 24 / 17 / 15 &amp; Lowest wins:</b> Share the target rule; the most recently played replaces the previous one. Under <b>Lowest wins</b>, nobody busts.</li>
+      <li><b>Hidden cards = 0 / Hidden cards ×2:</b> Share the hidden-card rule; the most recently played replaces the previous one.</li>
+      <li><b>Deck count ±:</b> Adds or subtracts the number of remaining cards in the deck from your total (updates live as cards are drawn).</li>
       <li><b>Block opponent draw:</b> Prevents your opponent from drawing number cards this round.</li>
     </ul>
   </div>
   <div class="gd-sec">
     <h4 class="gd-h">7. Instant Jokers <span class="gd-tag alt">Cannot Be Negated</span></h4>
-    <p class="gd">Resolve immediately and cannot be negated: <b>Opponent draws a card</b>, <b>Card → 0 / 12</b>, <b>Destroy own/opponent card</b>, <b>Swap open/hidden cards</b>, <b>Steal card</b>, <b>Gift card</b>, <b>Block opponent jokers</b>, <b>Negate Joker</b>, and the Sorcerer's <b>Thief</b>. Inspect all cards in the <b>Joker Codex</b>.</p>
+    <p class="gd">Resolve immediately and cannot be negated: <b>Opponent draws a card</b>, <b>Card → 0 / 12</b>, <b>Destroy own/opponent card</b>, <b>Swap open/hidden cards</b>, <b>Steal card</b>, <b>Gift card</b>, <b>Block opponent jokers</b>, <b>Negate Joker</b>, and the Sorcerer's <b>Thief</b> (steals any played Joker from the table into your hand, cancelling it if active). Inspect all 25 cards in the <b>Joker Codex</b>.</p>
+  </div>
+  <div class="gd-sec">
+    <h4 class="gd-h">8. Heroes &amp; Powers</h4>
+    <p class="gd"><b>Active:</b> <b>Cursed Merchant</b> (after 3 round wins, reshuffles table &amp; deals fresh hands), <b>Plague Doctor</b> (burn 1 Joker, draw 2), <b>Withered Queen</b> (scry &amp; optionally swap top 2 deck cards), <b>Witch</b> (peek opponent's hidden card), <b>Werewolf</b> (destroy 1 random open card per side).<br><b>Passive:</b> <b>Dark Knight</b> (−2 opponent D20), <b>Sorcerer</b> (starts each duel with Thief), <b>Frost Giant</b> (20% chance to turn a round loss into a tie), <b>Lord of Death</b> (+2 own D20), <b>Vampire</b> (burns 1 opponent Joker when losing a round).</p>
   </div>
 </div>`);
   }
@@ -3489,44 +3492,48 @@ function guide(){
     <p class="gd">Her tur sonunda açık ve kapalı sayı kartlarının toplamını <b>hedef sayıya</b> (varsayılan <b>21</b>) rakibinden daha yakın tut. Hedefi aşarsan turu kaybedersin; iki taraf da hedefi aşarsa tur berabere biter.</p>
   </div>
   <div class="gd-sec">
-    <h4 class="gd-h">2. Başlangıç &amp; Kartlar</h4>
-    <p class="gd">Her tur oyunculara <b>1–11</b> aralığından <b>1 açık</b> ve <b>1 kapalı</b> sayı kartı dağıtılır. Açık kartı daha küçük olan oyuncu tura başlar. Kendi kapalı kartına dokunarak değerine bakabilirsin; rakibin kapalı kartı tur sonuna kadar gizli kalır.</p>
-    <p class="gd">Her oyuncunun elinde <b>4 joker</b> bulunur (Büyücü her düelloya 4. kart olarak <b>Hırsız</b> jokeriyle başlar). Berabere biten turlarda iki taraf da 1'er yeni joker çeker.</p>
+    <h4 class="gd-h">2. Başlangıç &amp; Sayı Destesi</h4>
+    <p class="gd">Her turda <b>1–11</b> arası benzersiz sayı kartlarından oluşan yeni bir deste dağıtılır: her oyuncu <b>1 açık</b> ve <b>1 kapalı</b> kart alır; açık kartı küçük olan başlar. Kendi kapalı kartına dokunarak değerine bakabilirsin; rakibin kapalı kartı tur sonuna kadar gizli kalır.</p>
+    <p class="gd">Her oyuncunun elinde <b>4 joker</b> bulunur (<b>Büyücü</b> her düelloya 4. kart olarak <b>Hırsız</b> jokeriyle başlar). Düello bitmeden berabere biten turlarda iki taraf da 1'er yeni joker çeker.</p>
   </div>
   <div class="gd-sec">
-    <h4 class="gd-h">3. Sıran Geldiğinde</h4>
+    <h4 class="gd-h">3. Kontroller &amp; Sıran Geldiğinde</h4>
     <ul class="gd-ul">
-      <li><b>Satranç Saati (33 sn):</b> Sıra sendeyken yalnızca senin saatin akar (ilk düello ve geçişlerde 5 sn hazırlık süresi vardır). Süren biterse oyunu kaybetmezsin; sıran otomatik olarak pas geçer.</li>
-      <li><b>Kart Çek:</b> Destedeki kartlara dokunarak veya sürükleyerek istediğin kadar açık kart çekebilirsin.</li>
-      <li><b>Joker Oyna:</b> Bir turda en fazla <b>2 joker</b> oynayabilirsin (Hırsız jokeri bu limitten bağımsızdır). Kartı sürükleyip masaya bırakabilir veya tıklayıp <b>Oyna</b> diyebilirsin.</li>
-      <li><b>Kahraman Gücü:</b> Aktif güce sahip bir kahramanın varsa, sıra sendeyken portre yanındaki güç düğmesinden kullanabilirsin. Pasif güçler otomatik çalışır.</li>
-      <li><b>Pas / Turu Bitir:</b> Kart çekmeden, joker oynamadan ve aktif güç kullanmadan pas dersen düğme <b>Turu Bitir</b> olur ve kapalı kartlar açılır (ilk tur hamlesi hariç).</li>
+      <li><b>Tur Süresi (33 sn):</b> Her turda <b>33 saniye</b> süren vardır (tur başında 5 sn hazırlık süresi bulunur) ve sıra geçince yenilenir. Süren biterse oyunu kaybetmezsin; sıran otomatik olarak pas geçer.</li>
+      <li><b>Kart Çek:</b> Desteye dokunarak veya kartı masaya doğru sürükleyerek istediğin kadar açık kart çekebilirsin. Kartı tekrar destenin üzerine sürükleyip bırakırsan çekme iptal olur.</li>
+      <li><b>Joker Oyna (Turda En Fazla 2):</b> Bir turda en fazla <b>2 joker</b> oynayabilirsin (<b>Hırsız</b> da bu limite dahildir). Masaüstünde jokeri masaya sürükle (veya tek tıkla elinde tutup masaya tıkla); eline ya da desteye geri sürükleyerek iptal edebilirsin. Mobilde jokere dokunup <b>Joker Yelpazesi</b>'ni aç, kaydırarak canlı toplam önizlemesini gör ve yukarı sürükleyerek oyna (aşağı çekerek geri bırak).</li>
+      <li><b>Kahraman Gücü:</b> Aktif güçler düelloda bir kez, sıra sendeyken portre yanındaki madalyondan kullanılır (Lanetli Tüccar 3 tur galibiyetinde açılır). Pasif güçler otomatik çalışır.</li>
+      <li><b>Pas / Turu Bitir:</b> Rakip pas geçtikten sonra hamle yapmadan pas dersen düğme <b>Turu Bitir</b> olur ve kapalı kartlar açılır.</li>
     </ul>
   </div>
   <div class="gd-sec">
     <h4 class="gd-h">4. Düello &amp; Ölüm Zarı (D20)</h4>
-    <p class="gd">Her düello <b>3 turdan</b> oluşur (galibiyet <b>1</b>, beraberlik <b>0.5</b> puan). Puanlar eşitse elinde daha az joker kalan kaybeder; o da eşitse zar belirler.</p>
-    <p class="gd">Kaybeden oyuncu kırmızı <b>D20 Ölüm Zarı</b> atar. Zar sonucu ölüm eşiğinin altında kalırsa ölür ve maçı kaybeder. Eşikler her yeni düelloda yükselir: <b>4 → 8 → 14 → 18</b>.</p>
+    <p class="gd">Her düello <b>3 turdan</b> oluşur (galibiyet <b>1</b>, beraberlik <b>0.5</b> puan; ilk <b>2</b> puana ulaşan kazanır). Puanlar eşitse elinde daha fazla joker kalan kazanır; o da eşitse <b>D20 beraberlik zarı</b> belirler.</p>
+    <p class="gd">Düelloyu kaybeden oyuncu kırmızı <b>D20 Ölüm Zarı</b> atar. Zar sonucu ölüm eşiğinin altında kalırsa ölür ve maçı kaybeder. Eşikler her düelloda yükselir: <b>4 → 8 → 14 → 18</b>.</p>
   </div>
   <div class="gd-sec">
-    <h4 class="gd-h">5. Masa &amp; Orta Mühür</h4>
-    <p class="gd">Ortadaki mühür güncel <b>hedefi</b> gösterir. Soldaki kırmızı alan rakibin, sağdaki yeşil alan senin masadaki aktif jokerlerini tutar. Üzerlerine dokunarak ne yaptıklarını görebilirsin.</p>
+    <h4 class="gd-h">5. Oynanan Jokerler Şeridi</h4>
+    <p class="gd">Oynanan jokerler orta şeritte toplanır: <b>Altın çerçeveli</b> olanlar senin, <b>Kırmızı çerçeveli</b> olanlar rakibin jokerleridir. Üzerine gelerek (mobilde dokunarak) ne yaptığını okuyabilirsin. Kesikli çerçeveler harcanmış Anlık jokerleri; soluk/gri olanlar ise iptal edilmiş veya hükmü geçmiş etkileri gösterir.</p>
   </div>
   <div class="gd-sec">
     <h4 class="gd-h">6. Blok Jokerler <span class="gd-tag">Etkisiz Kılınabilir</span></h4>
-    <p class="gd">Oynandıktan sonra tur sonuna kadar masada kalırlar. Yalnızca bu grup <b>Joker etkisiz</b> ile iptal edilebilir (iptal edilen kart soluklaşır):</p>
+    <p class="gd">Oynandıktan sonra tur sonuna kadar masada kalırlar. Yalnızca bu grup <b>Joker etkisiz</b> ile iptal edilebilir (veya <b>Hırsız</b> ile çalınabilir):</p>
     <ul class="gd-ul">
-      <li><b>Tekler ×2 / Çiftler ÷2:</b> Masadaki tüm tek/çift sayılı kartları etkiler.</li>
+      <li><b>Tekler ×2 / Çiftler ÷2:</b> Masadaki tüm tek/çift sayılı kartları etkiler (<b>Kart → 0 / 12</b> sonrası uygulanır; her kart en fazla bir kez etkilenir).</li>
       <li><b>+5 / −5:</b> Yalnızca oynayanın toplamına eklenir veya çıkarılır.</li>
-      <li><b>Hedef 27 / 24 / 17 / 15 &amp; En az kazanır:</b> Aynı hedef yuvasını paylaşır; son oynanan öncekinin yerine geçer.</li>
-      <li><b>Kapalılar sayılmaz / Kapalılar ×2:</b> Kapalı kartların toplam etkisini değiştirir.</li>
-      <li><b>Deste sayısı ±:</b> Destede kalan kart sayısını toplamına ekler veya çıkarır (deste azaldıkça güncellenir).</li>
+      <li><b>Hedef 27 / 24 / 17 / 15 &amp; En az kazanır:</b> Aynı hedef kuralını paylaşır; son oynanan öncekinin yerine geçer. <b>En az kazanır</b> etkinken kimse patlamaz.</li>
+      <li><b>Kapalılar sayılmaz / Kapalılar ×2:</b> Aynı kapalı kart kuralını paylaşır; son oynanan öncekinin yerine geçer.</li>
+      <li><b>Deste sayısı ±:</b> Destede kalan kart sayısını toplamına ekler veya çıkarır (kart çekildikçe canlı güncellenir).</li>
       <li><b>Rakip kart çekemez:</b> Rakibin bu tur kart çekmesini engeller.</li>
     </ul>
   </div>
   <div class="gd-sec">
     <h4 class="gd-h">7. Anlık Jokerler <span class="gd-tag alt">Etkisiz Kılınamaz</span></h4>
-    <p class="gd">Oynandığı anda etki eder, masada kalmaz ve iptal edilemez: <b>Rakip kart çeker</b>, <b>Kart → 0 / 12</b>, <b>Kendi/Rakip kartını imha</b>, <b>Açık/Kapalı kart takası</b>, <b>Kart çal</b>, <b>Kart hediye</b>, <b>Rakip joker kullanamaz</b>, <b>Joker etkisiz</b> ve Büyücü'ye özel <b>Hırsız</b>. Tüm detayları <b>Joker Kodeksi</b>'nde görebilirsin.</p>
+    <p class="gd">Oynandığı anda etki eder ve iptal edilemez: <b>Rakip kart çeker</b>, <b>Kart → 0 / 12</b>, <b>Kendi/Rakip kartını imha</b>, <b>Açık/Kapalı kart takası</b>, <b>Kart çal</b>, <b>Kart hediye</b>, <b>Rakip joker kullanamaz</b>, <b>Joker etkisiz</b> ve Büyücü'ye özel <b>Hırsız</b> (ortadaki herhangi bir jokeri eline çalar; aktif Blok jokerse etkisini kaldırır). Tüm 25 kartı <b>Joker Kodeksi</b>'nde inceleyebilirsin.</p>
+  </div>
+  <div class="gd-sec">
+    <h4 class="gd-h">8. Kahramanlar &amp; Güçleri</h4>
+    <p class="gd"><b>Aktif:</b> <b>Lanetli Tüccar</b> (3 tur galibiyetinde masayı karıştırıp yeni el dağıtır), <b>Veba Doktoru</b> (1 joker yak, 2 çek), <b>Solmuş Kraliçe</b> (destenin üstündeki 2 kartı gör ve isterse yerlerini değiştir), <b>Cadı</b> (rakibin kapalı kartına bak), <b>Kurt Adam</b> (iki taraftan 1'er rastgele açık kart imha et).<br><b>Pasif:</b> <b>Kara Şövalye</b> (rakip D20 −2), <b>Büyücü</b> (her düelloya Hırsız ile başlar), <b>Buz Devi</b> (kaybedilen turda %20 hasarı savuşturup berabere yapar), <b>Ölümün Efendisi</b> (kendi D20 +2), <b>Vampir</b> (tur kaybedince rakibin 1 jokerini yakar).</p>
   </div>
 </div>`)}
 function applyLang(lang){
@@ -3723,7 +3730,10 @@ function peerLeft(msg){ // rakip çıktı: ana menüye ASLA doğrudan atma, yaln
 function exitGame(){ // limbigames perdesi, sonra ilk ekrana dön
   if(entering)return;entering=true;leaving=true;botGen++;thinkOn=false;
   tutClear();
-  const c=$('#cast');if(c)c.remove();$('#m').hidden=true;lock=true;P=null;
+  const c=$('#cast');if(c)c.remove();
+  const mb=$('#mb');
+  if(mb){mb.classList.remove('end-mode','an-mode','set-mode','lb-mode','lob-mode','pr-mode','inv-mode','auth-mode','play-sheet','rig');mb.innerHTML='';}
+  $('#m').hidden=true;lock=true;P=null;
   veil(1600);
   setTimeout(()=>{
     try{if(conn)conn.close()}catch(e){}
@@ -3735,10 +3745,15 @@ function exitGame(){ // limbigames perdesi, sonra ilk ekrana dön
     if(typeof clearActiveMatchSnapshot==='function')clearActiveMatchSnapshot();
     if(typeof cancelQuickMatch==='function')cancelQuickMatch(true);
     if(G)G.over=true;G=null;MODE='bot';CURSED_RULE=null;VAULT_RUN=null;PUZZLE_ACTIVE=null;KING_TABLE=false;KING_QUEUE=[];KING_STREAK=0;SPEC_VOTES=[0,0];MY_SPEC_VOTE=-1;if(typeof renderSpecSocialBar==='function')renderSpecSocialBar();sayT='';try{document.body.classList.remove('dead')}catch(e){}
-    st('');$('#menu').hidden=false;lock=false;setMusic('menu');
+    st('');$('#menu').hidden=false;lock=false;leaving=false;setMusic('menu');
     if(typeof updateLobbyPresence==='function')updateLobbyPresence(false);
   },460);
   setTimeout(()=>{entering=false},1480);
+}
+let _mobHandRaf=0;
+function scheduleSyncMobileHandPos(){
+  if(_mobHandRaf)return;
+  _mobHandRaf=requestAnimationFrame(()=>{_mobHandRaf=0;syncMobileHandPos()});
 }
 function syncMobileHandPos(){
   const handEl=document.getElementById('hand');
@@ -3868,8 +3883,11 @@ function openMobileFan(startIdx){
       if(p<0)p=p*0.35; if(p>n-1)p=(n-1)+(p-(n-1))*0.35;
       f.pos=p;
     }else if(f.mode==='lift'){
-      f.lift=Math.min(0,dy);
-      cards[Math.round(f.pos)].classList.toggle('mf-ready',e.clientY<window.innerHeight*0.5);
+      f.lift=Math.min(18,dy);
+      const dk=document.getElementById('deck'),dr=dk&&dk.getBoundingClientRect?dk.getBoundingClientRect():null;
+      const overDeck=!!(dr&&dr.width>0&&e.clientX>=dr.left-14&&e.clientX<=dr.right+14&&e.clientY>=dr.top-14&&e.clientY<=dr.bottom+14);
+      const ready=!overDeck&&e.clientY<window.innerHeight*0.50;
+      cards[Math.round(f.pos)].classList.toggle('mf-ready',ready);
     }
   });
   function up(e,cancel){
@@ -3881,7 +3899,9 @@ function openMobileFan(startIdx){
     }else if(mode==='lift'){
       const ci=Math.round(f.pos),id=ids[ci];
       cards[ci].classList.remove('mf-ready');
-      if(!cancel&&e.clientY<window.innerHeight*0.5&&mfCanPlay(id)){closeMobileFan();startJoker(id);return;}
+      const dk=document.getElementById('deck'),dr=dk&&dk.getBoundingClientRect?dk.getBoundingClientRect():null;
+      const overDeck=!!(dr&&dr.width>0&&e.clientX>=dr.left-14&&e.clientX<=dr.right+14&&e.clientY>=dr.top-14&&e.clientY<=dr.bottom+14);
+      if(!cancel&&!overDeck&&e.clientY<window.innerHeight*0.50&&mfCanPlay(id)){closeMobileFan();startJoker(id);return;}
       f.oracleIdx=-1;
     }else if(!cancel){
       if(performance.now()-f.openedAt<350)return;
@@ -4567,7 +4587,7 @@ function onHost(m){ // misafir veya izleyici: host'tan gelen durum/bildirimler
       if(G&&typeof recordMatchElo==='function'){
         const guestWon=/data-res="win"|hs-victory\s+win/.test(endHtml);
         const eRes=recordMatchElo(G,guestWon);
-        if(eRes&&!eRes.unranked){
+        if(eRes&&!eRes.unranked&&eRes.rank){
           const eloBar=`<div class="end-elo-bar ${eRes.delta>=0?'pos':'neg'}"><span class="end-elo-rk">${eRes.rank.ic} ${eRes.rank.name}</span><span class="end-elo-val">${eRes.before} → <b>${eRes.after}</b></span><span class="end-elo-d">${eRes.delta>=0?'+':''}${eRes.delta} ELO</span></div>`;
           endHtml=endHtml.replace('<div class="end-stats hs-end-stats">',eloBar+'<div class="end-stats hs-end-stats">');
         }
@@ -5150,7 +5170,7 @@ function createSmoothDragLoop(onFrame){
 
 /* ---------- DESTEDEN TIKLAYARAK VEYA SÜRÜKLEYEREK KART ÇEKME (SMOOTH LERP) ---------- */
 (function initDeckDragDraw(){
-  let dragging=false,pointerId=null,startX=0,startY=0,ghost=null;
+  let dragging=false,pointerId=null,startX=0,startY=0,ghost=null,deckEl=null;
   const loop=createSmoothDragLoop((x,y,tilt,sc)=>{
     if(!dragging||!ghost)return false;
     ghost.style.transform=`translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${tilt.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
@@ -5161,11 +5181,53 @@ function createSmoothDragLoop(onFrame){
     return !!(S&&!S.over&&!lock&&!P&&S.turn==0&&!S.wait&&MODE!=='spectator'&&canDraw(S,0));
   }
 
+  function getDeckRect(){
+    const dk=deckEl||document.getElementById('deck');
+    return dk&&dk.getBoundingClientRect?dk.getBoundingClientRect():null;
+  }
+
+  function isOverDeck(x,y){
+    const r=getDeckRect();
+    if(!r||r.width<=0)return false;
+    const pad=18;
+    return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
+  }
+
+  function isReadyToDraw(x,y){
+    if(isOverDeck(x,y))return false;
+    const r=getDeckRect();
+    const minY=r?Math.max(r.bottom+12,window.innerHeight*0.52):window.innerHeight*0.52;
+    return y>minY;
+  }
+
   function cleanup(){
     loop.stop();
     if(ghost){ghost.remove();ghost=null}
+    if(deckEl)deckEl.classList.remove('return-target');
+    const dk=document.getElementById('deck');
+    if(dk)dk.classList.remove('return-target');
     document.body.classList.remove('dragging-deck');
-    dragging=false;pointerId=null;
+    dragging=false;pointerId=null;deckEl=null;
+  }
+
+  function returnDeckGhostToOrigin(){
+    if(!ghost)return cleanup();
+    loop.stop();
+    const g=ghost,r=getDeckRect();
+    const ox=r?(r.left+r.width/2):startX,oy=r?(r.top+r.height/2):startY;
+    ghost=null;dragging=false;pointerId=null;
+    if(deckEl)deckEl.classList.remove('return-target');
+    const dk=document.getElementById('deck');
+    if(dk)dk.classList.remove('return-target');
+    deckEl=null;
+    document.body.classList.remove('dragging-deck');
+    g.classList.remove('ready','return-zone');
+    g.classList.add('returning');
+    requestAnimationFrame(()=>{
+      g.style.transform=`translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) translate(-50%, -50%) rotate(0deg) scale(0.92)`;
+      g.style.opacity='0.85';
+    });
+    setTimeout(()=>{if(g.isConnected)g.remove();},200);
   }
 
   document.addEventListener('dragstart',e=>{
@@ -5188,6 +5250,7 @@ function createSmoothDragLoop(onFrame){
     e.preventDefault();
     try{window.getSelection&&window.getSelection().removeAllRanges&&window.getSelection().removeAllRanges()}catch(err){}
     dragging=false;
+    deckEl=dk;
     pointerId=e.pointerId;
     startX=e.clientX;
     startY=e.clientY;
@@ -5207,21 +5270,34 @@ function createSmoothDragLoop(onFrame){
       ghost.style.backgroundImage=`url("${activeCbUrl}")`;
       ghost.style.transform=`translate3d(${e.clientX.toFixed(2)}px, ${e.clientY.toFixed(2)}px, 0) translate(-50%, -50%) scale(1)`;
       document.body.appendChild(ghost);
-      loop.start(e.clientX,e.clientY,1,1.08);
+      loop.start(e.clientX,e.clientY,1,1.06);
     }
     if(dragging&&ghost){
       loop.move(e.clientX,e.clientY);
-      const ready=e.clientY > window.innerHeight*0.50;
+      const overDeck=isOverDeck(e.clientX,e.clientY);
+      const ready=isReadyToDraw(e.clientX,e.clientY);
       ghost.classList.toggle('ready',ready);
-      loop.setScale(ready?1.12:1.08);
+      ghost.classList.toggle('return-zone',overDeck);
+      if(deckEl)deckEl.classList.toggle('return-target',overDeck);
+      loop.setScale(ready?1.12:overDeck?0.96:1.06);
     }
   });
 
   function finish(e,cancelled){
     if(pointerId==null||e.pointerId!==pointerId)return;
-    const ok=!cancelled&&canDrawNow()&&(!dragging||e.clientY > window.innerHeight*0.50);
-    cleanup();
-    if(ok)drawFromDeck();
+    if(!dragging){
+      const ok=!cancelled&&canDrawNow();
+      cleanup();
+      if(ok)drawFromDeck();
+      return;
+    }
+    const ok=!cancelled&&canDrawNow()&&isReadyToDraw(e.clientX,e.clientY);
+    if(ok){
+      cleanup();
+      drawFromDeck();
+    }else{
+      returnDeckGhostToOrigin();
+    }
   }
 
   document.addEventListener('pointerup',e=>finish(e,false));
@@ -5244,8 +5320,33 @@ function createSmoothDragLoop(onFrame){
     return true;
   }
 
-  function isOverDropZone(clientY){
-    return clientY < window.innerHeight * 0.72;
+  function isOverReturnZone(x,y){
+    const handEl=document.getElementById('hand');
+    if(handEl&&handEl.getBoundingClientRect){
+      const hr=handEl.getBoundingClientRect();
+      if(hr.width>0&&hr.height>0&&x>=hr.left-14&&x<=hr.right+14&&y>=hr.top-14&&y<=hr.bottom+14)return true;
+    }
+    const dk=document.getElementById('deck');
+    if(dk&&dk.getBoundingClientRect){
+      const dr=dk.getBoundingClientRect();
+      if(dr.width>0&&dr.height>0&&x>=dr.left-14&&x<=dr.right+14&&y>=dr.top-14&&y<=dr.bottom+14)return true;
+    }
+    return false;
+  }
+
+  function isOverDropZone(x,y){
+    if(isOverReturnZone(x,y))return false;
+    const handEl=document.getElementById('hand');
+    const hr=handEl&&handEl.getBoundingClientRect?handEl.getBoundingClientRect():null;
+    const maxDropY=(hr&&hr.height>0)?Math.min(hr.top-10,window.innerHeight*0.74):window.innerHeight*0.72;
+    return y<maxDropY;
+  }
+
+  function clearReturnTargets(){
+    const handEl=document.getElementById('hand');
+    if(handEl)handEl.classList.remove('return-target');
+    const dk=document.getElementById('deck');
+    if(dk)dk.classList.remove('return-target');
   }
 
   function startGhost(x,y){
@@ -5267,8 +5368,12 @@ function createSmoothDragLoop(onFrame){
     ghost.style.transform=`translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(1.06)`;
     document.body.appendChild(ghost);
     loop.start(x,y,1.06,1.18);
-    const hot=isOverDropZone(y);
+    const overRet=isOverReturnZone(x,y);
+    const hot=isOverDropZone(x,y);
     ghost.classList.toggle('ready',hot);
+    ghost.classList.toggle('return-zone',overRet);
+    const handEl=document.getElementById('hand');
+    if(handEl)handEl.classList.toggle('return-target',overRet);
     document.body.classList.toggle('drop-ready',hot);
     try{snd('hover')}catch(err){}
   }
@@ -5277,6 +5382,7 @@ function createSmoothDragLoop(onFrame){
     loop.stop();
     if(ghost){ghost.remove();ghost=null}
     if(dragEl){dragEl.classList.remove('drag-source-hidden','is-dragging','drop-hot')}
+    clearReturnTargets();
     document.body.classList.remove('dragging-joker','drop-ready');
     dragEl=null;dragId=0;isDragging=false;sticky=false;pointerId=null;maxDist=0;returning=false;
   }
@@ -5294,8 +5400,9 @@ function createSmoothDragLoop(onFrame){
         if(rc.width>0&&rc.height>0){ox=rc.left+rc.width/2;oy=rc.top+rc.height/2}
       }
     }catch(err){}
+    clearReturnTargets();
     document.body.classList.remove('dragging-joker','drop-ready');
-    g.classList.remove('ready','held');
+    g.classList.remove('ready','held','return-zone');
     g.classList.add('returning');
     requestAnimationFrame(()=>{
       g.style.transform=`translate3d(${ox.toFixed(2)}px, ${oy.toFixed(2)}px, 0) translate(-50%, -50%) rotate(0deg) scale(1)`;
@@ -5303,9 +5410,9 @@ function createSmoothDragLoop(onFrame){
     });
     ghost=null;dragEl=null;dragId=0;isDragging=false;pointerId=null;maxDist=0;
     setTimeout(()=>{
-      g.remove();
+      if(g.isConnected)g.remove();
       if(el)el.classList.remove('drag-source-hidden','is-dragging','drop-hot');
-      returning=false;
+      if(!isDragging)returning=false;
     },210);
   }
 
@@ -5319,7 +5426,7 @@ function createSmoothDragLoop(onFrame){
       e.preventDefault();
       e.stopPropagation();
       const id=dragId;
-      const dropOk=isOverDropZone(e.clientY)&&canPlayJoker(id);
+      const dropOk=isOverDropZone(e.clientX,e.clientY)&&canPlayJoker(id);
       window._suppressJokerClick=true;
       setTimeout(()=>{window._suppressJokerClick=false},160);
       if(dropOk){
@@ -5354,9 +5461,13 @@ function createSmoothDragLoop(onFrame){
   document.addEventListener('pointermove',e=>{
     if(sticky&&isDragging&&ghost){
       loop.move(e.clientX,e.clientY);
-      const hot=isOverDropZone(e.clientY);
+      const overRet=isOverReturnZone(e.clientX,e.clientY);
+      const hot=isOverDropZone(e.clientX,e.clientY);
       ghost.classList.toggle('ready',hot);
-      loop.setScale(hot?1.24:1.18);
+      ghost.classList.toggle('return-zone',overRet);
+      const handEl=document.getElementById('hand');
+      if(handEl)handEl.classList.toggle('return-target',overRet);
+      loop.setScale(hot?1.24:overRet?0.96:1.18);
       document.body.classList.toggle('drop-ready',hot);
       return;
     }
@@ -5370,9 +5481,13 @@ function createSmoothDragLoop(onFrame){
     }
     if(isDragging&&ghost){
       loop.move(e.clientX,e.clientY);
-      const hot=isOverDropZone(e.clientY);
+      const overRet=isOverReturnZone(e.clientX,e.clientY);
+      const hot=isOverDropZone(e.clientX,e.clientY);
       ghost.classList.toggle('ready',hot);
-      loop.setScale(hot?1.24:1.16);
+      ghost.classList.toggle('return-zone',overRet);
+      const handEl=document.getElementById('hand');
+      if(handEl)handEl.classList.toggle('return-target',overRet);
+      loop.setScale(hot?1.24:overRet?0.96:1.16);
       document.body.classList.toggle('drop-ready',hot);
     }
   });
@@ -5384,7 +5499,7 @@ function createSmoothDragLoop(onFrame){
     const id=dragId;
     const isMobView=window.innerWidth<=760||e.pointerType==='touch';
     // Masaüstünde kısa tıklama yapıldıysa: kart büyümüş şekilde elimizde kalsın (sticky mod)
-    if(!cancelled&&wasDragging&&!isMobView&&maxDist<=10&&!isOverDropZone(e.clientY)){
+    if(!cancelled&&wasDragging&&!isMobView&&maxDist<=10&&!isOverDropZone(e.clientX,e.clientY)){
       sticky=true;
       pointerId=null;
       if(ghost){
@@ -5395,7 +5510,7 @@ function createSmoothDragLoop(onFrame){
       setTimeout(()=>{window._suppressJokerClick=false},160);
       return;
     }
-    const dropOk=!cancelled&&wasDragging&&isOverDropZone(e.clientY)&&canPlayJoker(id);
+    const dropOk=!cancelled&&wasDragging&&isOverDropZone(e.clientX,e.clientY)&&canPlayJoker(id);
     if(wasDragging){
       window._suppressJokerClick=true;
       setTimeout(()=>{window._suppressJokerClick=false},160);
@@ -5496,20 +5611,24 @@ function createSmoothDragLoop(onFrame){
     }
     if(!handEl)return;
     if(!hoverActive&&!handEl.contains(e.target))return;
-    const slots=[...handEl.querySelectorAll('.jslot')];
-    if(!slots.length){clearHover();return;}
-
     let targetJ=null;
-    for(const sl of slots){
-      const r=sl.getBoundingClientRect();
-      if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
-        targetJ=sl.querySelector('.j');
-        break;
+    const directSl=e.target&&e.target.closest&&e.target.closest('#hand .jslot');
+    if(directSl&&handEl.contains(directSl)){
+      targetJ=directSl.querySelector('.j');
+    }else{
+      const slots=[...handEl.querySelectorAll('.jslot')];
+      if(!slots.length){clearHover();return;}
+      for(const sl of slots){
+        const r=sl.getBoundingClientRect();
+        if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
+          targetJ=sl.querySelector('.j');
+          break;
+        }
       }
     }
     if(targetJ&&!targetJ.classList.contains('drag-source-hidden')){
       hoverActive=true;
-      slots.forEach(s=>{const c=s.querySelector('.j');if(c&&c!==targetJ)c.classList.remove('hovered')});
+      handEl.querySelectorAll('.j.hovered').forEach(c=>{if(c!==targetJ)c.classList.remove('hovered')});
       targetJ.classList.add('hovered');
       updateOracle(targetJ);
     }else{
@@ -5681,7 +5800,8 @@ function createSmoothDragLoop(onFrame){
 
   function seedParticles(){
     particles.length=0;
-    for(let i=0;i<36;i++){
+    const count=isMobilePerf()?16:32;
+    for(let i=0;i<count;i++){
       const zone=i%4;
       particles.push({
         zone,
@@ -5714,22 +5834,29 @@ function createSmoothDragLoop(onFrame){
     });
   }
   function resize(){
-    DPR=isMobilePerf()?1:Math.min(window.devicePixelRatio||1,1.25);
-    W=window.innerWidth;
-    H=window.innerHeight;
+    const nextDpr=isMobilePerf()?1:Math.min(window.devicePixelRatio||1,1.25);
+    const nextW=window.innerWidth;
+    const nextH=window.innerHeight;
+    if(nextW===W&&nextH===H&&nextDpr===DPR)return;
+    DPR=nextDpr;W=nextW;H=nextH;
     cvs.width=Math.round(W*DPR);
     cvs.height=Math.round(H*DPR);
     ctx.setTransform(DPR,0,0,DPR,0,0);
     buildLights();
   }
-  window.addEventListener('resize',resize);
+  let rszT=0;
+  window.addEventListener('resize',()=>{clearTimeout(rszT);rszT=setTimeout(resize,120)});
   resize();
 
-  let lastRender=0;
+  let lastRender=0,pausedHidden=false;
   const mEl=document.getElementById('m'),mn=document.getElementById('menu');
   const scheduleNext=(idle)=>idle?setTimeout(()=>requestAnimationFrame(render),240):requestAnimationFrame(render);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&pausedHidden){pausedHidden=false;requestAnimationFrame(render);}
+  });
   function render(now){
-    if(entering||leaving||document.hidden){scheduleNext(true);return;}
+    if(document.hidden){pausedHidden=true;return;}
+    if(entering||leaving){scheduleNext(true);return;}
     if(mEl&&!mEl.hidden){scheduleNext(true);return;}
     const menuOpen=mn&&!mn.hidden;
     if(menuOpen){scheduleNext(true);return;}
@@ -5783,23 +5910,20 @@ function createSmoothDragLoop(onFrame){
   const ctx=cvs.getContext('2d');
   let W=0,H=0,DPR=1;
 
-  let isMobileMenuBg=false;
-  let imgW=1920,imgH=1080;
-  const menuImg=new Image();
+  let isMobileMenuBg=null;
   function pickMenuImg(){
     const wantMobile=window.innerWidth<=760||window.innerHeight>window.innerWidth*1.15;
-    if(wantMobile===isMobileMenuBg&&menuImg.src)return;
+    if(wantMobile===isMobileMenuBg)return;
     isMobileMenuBg=wantMobile;
     const url=wantMobile?'menu_gothic_mobile.jpg?v=20261125_keyart2':'menu_gothic_wide.jpg?v=20261125_wide1';
     cvs.style.background=`url('${url}') center/cover no-repeat #09060a`;
-    menuImg.src=url;
   }
-  menuImg.onload=()=>{if(menuImg.naturalWidth){imgW=menuImg.naturalWidth;imgH=menuImg.naturalHeight}};
   pickMenuImg();
 
   const motes=[];
-  for(let i=0;i<40;i++){
-    const kind=i%3; // 0: mum/ocak altın kıvılcımı, 1: vitray ay ışığı tozu, 2: mor rün parıltısı
+  const moteCount=isMobilePerf()?18:36;
+  for(let i=0;i<moteCount;i++){
+    const kind=i%3; // 0: mum/ocak altın kıvılcımı, 1: köz parıltısı, 2: koyu rün kıvılcımı
     motes.push({
       kind,
       x:Math.random(),
@@ -5812,22 +5936,29 @@ function createSmoothDragLoop(onFrame){
   }
 
   function resize(){
-    DPR=isMobilePerf()?1:Math.min(window.devicePixelRatio||1,1.25);
-    W=window.innerWidth;
-    H=window.innerHeight;
+    const nextDpr=isMobilePerf()?1:Math.min(window.devicePixelRatio||1,1.25);
+    const nextW=window.innerWidth;
+    const nextH=window.innerHeight;
+    if(nextW===W&&nextH===H&&nextDpr===DPR){pickMenuImg();return;}
+    DPR=nextDpr;W=nextW;H=nextH;
     cvs.width=Math.round(W*DPR);
     cvs.height=Math.round(H*DPR);
     ctx.setTransform(DPR,0,0,DPR,0,0);
     pickMenuImg();
   }
-  window.addEventListener('resize',resize);
+  let rszT=0;
+  window.addEventListener('resize',()=>{clearTimeout(rszT);rszT=setTimeout(resize,120)});
   resize();
 
-  let lastMenuDraw=0;
+  let lastMenuDraw=0,pausedHidden=false;
   const mEl=document.getElementById('m'),menuEl=document.getElementById('menu');
   const scheduleNext=(idle)=>idle?setTimeout(()=>requestAnimationFrame(render),240):requestAnimationFrame(render);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&pausedHidden){pausedHidden=false;requestAnimationFrame(render);}
+  });
   function render(now){
-    if(entering||leaving||document.hidden){scheduleNext(true);return;}
+    if(document.hidden){pausedHidden=true;return;}
+    if(entering||leaving){scheduleNext(true);return;}
     if((mEl&&!mEl.hidden)||!(menuEl&&!menuEl.hidden)){scheduleNext(true);return;}
     scheduleNext(false);
     const rm=document.body.classList.contains('rm');
@@ -5837,7 +5968,7 @@ function createSmoothDragLoop(onFrame){
       const t=rm?0:now*0.001;
       ctx.clearRect(0,0,W,H);
 
-      // Yeni key art üzerinde yalnızca yumuşak altın mum kıvılcımları süzülür (shadowBlur/gradyan tahsissiz GPU dostu çizim)
+      // Yeni key art üzerinde yalnızca yumuşak altın mum kıvılcımları süzülür (ctx.save/stroke tahsissiz GPU dostu çizim)
       if(!rm)for(let i=0;i<motes.length;i++){
         const e=motes[i];
         e.x+=e.vx;
@@ -5850,41 +5981,28 @@ function createSmoothDragLoop(onFrame){
         const ey=e.y*H;
         const flick=0.45+0.55*Math.abs(Math.sin(t*3.1+e.phase));
         if(e.kind===0){
-          ctx.fillStyle=`rgba(255, 118, 32, ${0.26*flick})`;
+          ctx.fillStyle=`rgba(255, 118, 32, ${(0.26*flick).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(ex,ey,e.r*3.0,0,Math.PI*2);
           ctx.fill();
-          ctx.fillStyle=`rgba(255, 224, 148, ${0.88*flick})`;
+          ctx.fillStyle=`rgba(255, 224, 148, ${(0.88*flick).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(ex,ey,e.r*1.15,0,Math.PI*2);
           ctx.fill();
         }else if(e.kind===1){
-          const rot=t*1.4+e.phase;
-          ctx.save();
-          ctx.translate(ex,ey);
-          ctx.rotate(rot);
-          ctx.fillStyle=`rgba(255, 90, 20, ${0.26*flick})`;
+          ctx.fillStyle=`rgba(255, 90, 20, ${(0.24*flick).toFixed(3)})`;
           ctx.beginPath();
-          ctx.ellipse(0,0,e.r*2.4,e.r*1.4,0,0,Math.PI*2);
+          ctx.arc(ex,ey,e.r*2.2,0,Math.PI*2);
           ctx.fill();
-          ctx.fillStyle=`rgba(255, 92, 28, ${0.82*flick})`;
+          ctx.fillStyle=`rgba(255, 108, 38, ${(0.82*flick).toFixed(3)})`;
           ctx.beginPath();
-          ctx.ellipse(0,0,e.r*1.4,e.r*0.7,0,0,Math.PI*2);
+          ctx.arc(ex,ey,e.r*1.05,0,Math.PI*2);
           ctx.fill();
-          ctx.restore();
         }else{
-          const rot=t*1.4+e.phase;
-          ctx.save();
-          ctx.translate(ex,ey);
-          ctx.rotate(rot);
-          ctx.fillStyle=`rgba(34, 24, 22, ${0.62+0.25*flick})`;
-          ctx.strokeStyle=`rgba(255, 110, 35, ${0.42*flick})`;
-          ctx.lineWidth=0.9;
+          ctx.fillStyle=`rgba(255, 128, 48, ${(0.55*flick).toFixed(3)})`;
           ctx.beginPath();
-          ctx.ellipse(0,0,e.r*1.65,e.r*0.85,0,0,Math.PI*2);
+          ctx.arc(ex,ey,e.r*1.25,0,Math.PI*2);
           ctx.fill();
-          ctx.stroke();
-          ctx.restore();
         }
       }
     }
@@ -5895,15 +6013,10 @@ function createSmoothDragLoop(onFrame){
 /* ---------- SATRANÇ SAATİ (CHESS CLOCK 66s / 55s / 44s) & 5 SN HAZIRLIK ---------- */
 (function initHearthstoneTurnTimer(){
   let lastTickSec=-1,lastS0='',lastS1='',wasActive=false;
+  const menu=$('#menu'),sc0=$('#sc-0'),sc1=$('#sc-1'),scSec0=$('#sc-sec-0'),scSec1=$('#sc-sec-1'),modalEl=$('#m'),mbEl=$('#mb');
   setInterval(()=>{
-    const menu=$('#menu');
     const menuOpen=!!(menu&&!menu.hidden);
     if(menuOpen&&!wasActive)return;
-    const sc0=$('#sc-0');
-    const sc1=$('#sc-1');
-    const scSec0=$('#sc-sec-0');
-    const scSec1=$('#sc-sec-1');
-    const modalEl=$('#m'),mbEl=$('#mb');
     const isMenuModal=!!(modalEl&&!modalEl.hidden&&mbEl&&!mbEl.querySelector('.d20-box,.tie-box,.scry-row,#hp-p2,.hero-grid'));
     const isReconnPaused=!!(RECONN_TIMER||RECONN_LEFT>0||(G&&G.reconnPause));
     const active=!!(G && MODE!=='tutorial' && !G.over && !G.wait && !isReconnPaused && (!lock || (MODE!=='bot' && isMenuModal)) && !menuOpen);
@@ -6030,7 +6143,7 @@ const TUT_STEPS=()=>[
     sel:'#me .tot',
     pos:'top',
     title:tr('Kuzgun Rehber · Hedef 21','Raven Guide · Target 21'),
-    txt:tr('Gak! Ben <b>Kuzgun</b>. Necrodice masasına hoş geldin! Amacın: açık ve kapalı sayı kartlarının toplamını <b>21</b>\'e rakibinden daha yakın tutmak. 21\'i aşarsan patlar ve turu kaybedersin.','Caw! I am the <b>Raven</b>. Welcome to Necrodice! Your goal: bring your open and hidden number cards closer to <b>21</b> than your opponent without going over 21.'),
+    txt:tr('Gak! Ben <b>Kuzgun</b>. Her turda <b>1–11</b> arası benzersiz sayı kartları dağıtılır; açık kartı küçük olan başlar. Amacın: toplamını <b>21</b>\'e rakibinden yakın tutmak. 21\'i aşan patlar; ikiniz de aşarsanız tur berabere biter!','Caw! I am the <b>Raven</b>. Each round deals from a unique <b>1–11</b> deck; the smaller open card goes first. Bring your total closer to <b>21</b> than your opponent — busting loses unless both bust (a tie)!'),
     next:true
   },
   {
@@ -6043,57 +6156,64 @@ const TUT_STEPS=()=>[
   {
     sel:'#deck',
     pos:'bottom',
-    title:tr('Desteden Kart Çekme','Drawing Number Cards'),
-    txt:tr('Şu an toplamın <b>12</b> (7 + 5). Sıra sendeyken istediğin kadar sayı kartı çekebilirsin. Şimdi parlayan <b>Desteye tıkla</b> (veya sürükle) ve bir kart çek!','Your total is currently <b>12</b> (7 + 5). On your turn, you can draw as many number cards as you want. Now <b>tap the glowing Deck</b> to draw a card!'),
+    title:tr('Desteden Kart Çek & İptal Et','Draw & Cancel on Deck'),
+    txt:tr('Toplamın <b>12</b> (7 + 5). Sıra sendeyken istediğin kadar sayı kartı çekebilirsin. Parlayan <b>Desteye tıkla veya sürükle</b>! (Sürüklerken desteye geri bırakırsan çekme iptal olur.)','Your total is <b>12</b> (7 + 5). Draw as many number cards as you want on your turn. <b>Tap or drag from the glowing Deck</b>! (Drag back onto the deck to cancel.)'),
     task:tr('Desteden 1 kart çek','Draw 1 card from the Deck')
   },
   {
     sel:'#hand .j[data-j="3"]',
     pos:'top',
     title:tr('Joker Kartları (+5)','Joker Cards (+5)'),
-    txt:tr('Harika, 4 geldi ve toplamın <b>16</b> oldu! Her tur en fazla <b>2 Joker</b> oynayabilirsin. Elindeki parlayan <b>+5 Jokerine tıkla</b> ve tam <b>21</b>\'e ulaş!','Nice! You drew a 4, reaching <b>16</b>. You may play up to <b>2 Jokers</b> per round. Tap the glowing <b>+5 Joker</b> in your hand to hit a perfect <b>21</b>!'),
-    task:tr('+5 Jokerini oyna','Play the +5 Joker')
+    txt:tr('4 geldi ve toplamın <b>16</b>! Her tur en fazla <b>2 Joker</b> oynayabilirsin. Parlayan <b>+5 Jokerini masaya sürükle</b> (mobilde dokunup yukarı çek; eline/desteye geri sürükleyerek iptal edebilirsin) ve tam <b>21</b>\'e ulaş!','You drew a 4, reaching <b>16</b>! You can play up to <b>2 Jokers</b> per round. <b>Drag the glowing +5 Joker onto the table</b> (on mobile, tap &amp; lift up; drag back to hand/deck to return) to hit <b>21</b>!'),
+    task:tr('+5 Jokerini masaya oyna','Play the +5 Joker onto the table')
   },
   {
     sel:'#hand',
     pos:'top',
-    title:tr('Joker Çeşitleri & Örnekler','Joker Types & Examples'),
-    txt:tr('<b>Blok Jokerler</b> (sağ altta kalkan sembolü) tur sonuna kadar sürer: <b>+5/−5</b>, <b>Hedef 15/17/24/27</b>, <b>En Az Kazanır</b>, <b>Tekler ×2</b> gibi.<br><b>Anlık Jokerler</b> ise bozulamaz: <b>Rakip Kartını İmha</b>, <b>Kart Çal</b>, <b>Kart → 0/12</b>, <b>Açık/Kapalı Takas</b>!','<b>Block Jokers</b> (shield icon) last until round end: e.g. <b>+5/−5</b>, <b>Target 15/17/24/27</b>, <b>Lowest Wins</b>, <b>Odds ×2</b>.<br><b>Instant Jokers</b> resolve immediately: <b>Destroy Card</b>, <b>Steal Card</b>, <b>Card → 0/12</b>, <b>Swap Cards</b>!'),
+    title:tr('Blok & Anlık Jokerler','Block & Instant Jokers'),
+    txt:tr('<b>Blok Jokerler</b> (kalkan ikonu) tur sonuna kadar sürer: <b>+5/−5</b>, <b>Tekler ×2 / Çiftler ÷2</b>, <b>Hedef 15/17/24/27</b> &amp; <b>En Az Kazanır</b> (son oynanan geçerlidir, En Az\'da kimse patlamaz), <b>Kapalılar = 0 / ×2</b>, <b>Deste ±</b>, <b>Rakip Çekemez</b>.<br><b>Anlık Jokerler</b> bozulamaz: <b>Kart → 0/12</b>, <b>İmha</b>, <b>Takas</b>, <b>Çal/Hediye</b>, <b>Rakip Çeker</b>, <b>Joker Kilitle</b>, <b>Joker Etkisiz</b> ve <b>Hırsız</b>!','<b>Block Jokers</b> (shield icon) last all round: <b>+5/−5</b>, <b>Odds ×2 / Evens ÷2</b>, <b>Target 15/17/24/27</b> &amp; <b>Lowest Wins</b> (latest overwrites, no bust under Lowest), <b>Hidden = 0 / ×2</b>, <b>Deck ±</b>, <b>Block Draw</b>.<br><b>Instant Jokers</b> resolve immediately: <b>Card → 0/12</b>, <b>Destroy</b>, <b>Swap</b>, <b>Steal/Gift</b>, <b>Opp Draws</b>, <b>Block Jokers</b>, <b>Negate</b> &amp; <b>Thief</b>!'),
     next:true
   },
   {
     sel:'#jm .e',
     pos:'bottom',
-    title:tr('Masadaki Aktif Etkiler','Active Effects on Table'),
-    txt:tr('Oynanan jokerler orta şeritte toplanır: <b>Altın</b> senin, <b>Kırmızı</b> rakibin jokeridir. Üzerine gelip (mobilde dokunup) ne yaptığını okuyabilir, <b>Joker Etkisiz</b> ile aktif blok jokerlerini bozabilirsin.','Played jokers gather in the center bar: <b>Gold</b> is yours, <b>Red</b> is opponent\'s. Hover (or tap on mobile) to inspect them, and use <b>Negate Joker</b> to cancel active Block Jokers.'),
+    title:tr('Oynanan Jokerler Şeridi','Played Jokers Strip'),
+    txt:tr('Oynanan jokerler orta şeritte dizilir: <b>Altın çerçeve</b> senin, <b>Kırmızı çerçeve</b> rakibin jokeridir. Üzerine gelip (mobilde dokunup) inceleyebilir, <b>Joker Etkisiz</b> ile aktif Blokları bozabilir, Büyücü\'nün <b>Hırsız</b>\'ı ile yerden joker çalabilirsin.','Played Jokers appear in the center strip: <b>Gold border</b> is yours, <b>Red border</b> is opponent\'s. Hover (or tap on mobile) to inspect, use <b>Negate Joker</b> to cancel active Blocks, or Sorcerer\'s <b>Thief</b> to steal any played Joker.'),
     next:true
   },
   {
     sel:'#me .hp-btn',
     pos:'top',
-    title:tr('Kahraman Güçleri & Örnekler','Hero Powers & Examples'),
-    txt:tr('Her kahramanın eşsiz bir gücü vardır:<br>• <b>Aktif:</b> <b>Veba Doktoru</b> (1 joker yak, 2 çek), <b>Cadı</b> (rakibin kapalı kartına bak), <b>Kurt Adam</b> (iki taraftan 1\'er kart imha et).<br>• <b>Pasif:</b> <b>Buz Devi</b> (%20 hasar savuşturur), <b>Vampir</b> (tur kaybedince rakibin 1 jokerini yakar), <b>Ölümün Efendisi</b> (D20 +2).','Every hero has a unique power:<br>• <b>Active:</b> <b>Plague Doctor</b> (burn 1 Joker, draw 2), <b>Witch</b> (peek opponent\'s hidden card), <b>Werewolf</b> (destroy 1 card per side).<br>• <b>Passive:</b> <b>Frost Giant</b> (20% deflect), <b>Vampire</b> (burns 1 opponent Joker on round loss), <b>Lord of Death</b> (+2 D20).'),
+    title:tr('Kahraman Güçleri','Hero Powers'),
+    txt:tr('<b>Aktif</b> güçler düelloda 1 kez kullanılır: <b>Veba Doktoru</b> (1 joker yak, 2 çek), <b>Solmuş Kraliçe</b> (deste üstü 2 karta bak/değiştir), <b>Cadı</b> (kapalı karta bak), <b>Kurt Adam</b> (1\'er kart imha et), <b>Lanetli Tüccar</b> (3 tur zaferinde sıfırlar).<br><b>Pasifler</b> otomatiktir: <b>Buz Devi</b> (%20 savuşturma), <b>Vampir</b> (kayıpta rakip jokeri yakar), <b>Kara Şövalye/Ölümün Efendisi</b> (D20 −2/+2), <b>Büyücü</b> (Hırsız ile başlar).','<b>Active</b> powers trigger once per duel: <b>Plague Doctor</b> (burn 1 Joker, draw 2), <b>Withered Queen</b> (scry top 2), <b>Witch</b> (peek hidden), <b>Werewolf</b> (destroy 1 card each), <b>Cursed Merchant</b> (resets after 3 round wins).<br><b>Passives</b> are automatic: <b>Frost Giant</b> (20% deflect), <b>Vampire</b> (burns enemy Joker on loss), <b>Dark Knight/Lord of Death</b> (D20 −2/+2), <b>Sorcerer</b> (starts with Thief).'),
     next:true
   },
   {
     sel:'#pass',
     pos:'bottom',
-    title:tr('Pas Geçme ve Turu Bitirme','Passing & Ending the Round'),
-    txt:tr('Toplamın tam <b>21</b>! Artık risk almaya gerek yok. Parlayan <b>Pas</b> butonuna bas; rakip de pas geçerse kapalı kartlar açılır ve ilk turu kazanırsın!','You are at a perfect <b>21</b>! No need to risk busting. Tap the glowing <b>Pass</b> button — when both pass, hidden cards reveal and you win Round 1!'),
+    title:tr('Süre, Pas & Turu Bitir','Clock, Pass & End Round'),
+    txt:tr('Her turda <b>33 sn</b> süren vardır (tur başında 5 sn hazırlık; süre biterse otomatik pas geçer). Toplamın tam <b>21</b>! Rakip hamle yapmadan pas geçersen düğme <b>Turu Bitir</b> olur ve kapalı kartlar açılır. Şimdi <b>Pas</b> butonuna bas!','Each turn gives <b>33s</b> (with 5s grace; timeout auto-passes). You\'re at a perfect <b>21</b>! Passing when your opponent passed without acting becomes <b>End Round</b> and reveals hidden cards. Tap <b>Pass</b> now!'),
     task:tr('Pas butonuna bas','Tap the Pass button')
   },
   {
     sel:'#hdr .hc',
     pos:'bottom',
-    title:tr('Düellolar & D20 Ölüm Zarı','Duels & The D20 Death Dice'),
-    txt:tr('Harika, ilk turu kazandın (<b>1 – 0</b>)! 3 turluk düelloda <b>2 puana</b> ulaşan kazanır; kaybeden ise hayatta kalmak için kırmızı <b>D20 Ölüm Zarı</b> atar (eşikler: <b>4 → 8 → 14 → 18</b>).','Awesome, you won Round 1 (<b>1 – 0</b>)! First to <b>2 points</b> in a 3-round duel wins; the loser rolls the crimson <b>D20 Death Dice</b> to survive (thresholds: <b>4 → 8 → 14 → 18</b>).'),
+    title:tr('Düellolar & Beraberlik Kuralları','Duels & Tiebreakers'),
+    txt:tr('İlk turu kazandın (<b>1 – 0</b>)! 3 turluk düelloda <b>2 puana</b> ulaşan kazanır (beraberlik 0.5 puan verir ve iki tarafa <b>1 yeni Joker</b> çektirir). 3 tur sonunda puanlar eşitse <b>kalan joker sayısı</b>, o da eşitse <b>D20 zarı</b> kazananı belirler.','You won Round 1 (<b>1 – 0</b>)! First to <b>2 points</b> wins the 3-round duel (ties award 0.5 pt and deal <b>1 new Joker</b> to both players). If tied after 3 rounds, <b>remaining Jokers</b> — then a <b>D20 tiebreaker</b> — decides.'),
+    next:true
+  },
+  {
+    sel:'#hdr .hs',
+    pos:'bottom',
+    title:tr('Kırmızı D20 Ölüm Zarı','The Crimson D20 Death Dice'),
+    txt:tr('Düelloyu kaybeden hayatta kalmak için <b>D20 Ölüm Zarı</b> atar. Eşiğin altında atan ölür ve maçı kaybeder! Eşikler her düelloda yükselir: <b>4 → 8 → 14 → 18</b> (Ölümün Efendisi +2, Kara Şövalye rakibe −2 verir).','The duel loser rolls the <b>D20 Death Dice</b> to survive; rolling below the threshold loses the match! Thresholds rise each duel: <b>4 → 8 → 14 → 18</b> (Lord of Death adds +2; Dark Knight gives opponent −2).'),
     next:true
   },
   {
     sel:null,
     pos:'bottom',
     title:tr('Hazırsın, Şimdi Devam Et!','You\'re Ready — Continue!'),
-    txt:tr('Artık tüm kontrol tamamen sende! Bu düelloyu <b>1 – 0</b> öndeyken <b>Kolay Seviye Bot</b> karşısında kendin tamamla. Kahraman gücünü ve kalan jokerlerini kullanmayı unutma — bol şans!','You\'re in full control now! Finish this duel from <b>1 – 0</b> ahead against the <b>Easy Level Bot</b>. Don\'t forget your Hero Power and remaining Jokers — good luck!'),
+    txt:tr('Artık tüm kurallara hakimsin! Bu düelloyu <b>1 – 0</b> öndeyken <b>Kolay Seviye Bot</b> karşısında kendin tamamla. Kahraman gücünü ve kalan jokerlerini kullanmayı unutma — bol şans!','You now know every mechanic! Finish this duel from <b>1 – 0</b> ahead against the <b>Easy Level Bot</b>. Use your Hero Power and Jokers wisely — good luck!'),
     handoff:true
   }
 ];
@@ -6173,6 +6293,7 @@ function tutAdvance(evName){
   else if(evName==='joker'&&tutStep===3){tutStep=4;tutRender()}
 }
 function startTutorial(){
+  leaving=false;
   hiPreload();setMusic('game');
   try{document.body.classList.remove('dead')}catch(e){}
   MODE='tutorial';MY_HERO='p';OPP_HERO='n';
@@ -6656,7 +6777,7 @@ function openMatchAnalysis(endTplHtml,moBtn,mxBtn){
       ab.onclick=()=>openMatchAnalysis(endTplHtml,moBtn,mxBtn);
       row.appendChild(ab);
       if(moBtn){moBtn.style.visibility='';row.appendChild(moBtn)}
-      if(mxBtn){mxBtn.style.visibility='';row.appendChild(mxBtn)}
+      if(mxBtn){mxBtn.style.visibility='';mxBtn.disabled=false;mxBtn.onclick=exitGame;row.appendChild(mxBtn)}
     }
     const gSave=mb.querySelector('#end-save-guest');
     if(gSave){gSave.onclick=()=>{snd('click');mb.classList.remove('end-mode');openAuthModal('register',true)}}
@@ -6970,6 +7091,18 @@ function leagueScoreKey(lg){
   if(!lg||lg.unranked)return -1;
   return leagueStepIndex(lg.tier,lg.div)*10000+Math.max(0,lg.lp|0);
 }
+function getSeasonStartTs(now=new Date()){
+  return new Date(now.getFullYear(),now.getMonth(),1,0,0,0).getTime();
+}
+function softResetElo(prevElo){
+  const e=Math.max(600,Math.min(3000,Math.round(prevElo||1200)));
+  const pull=Math.round((1200-e)*0.15);
+  const clamped=Math.max(-40,Math.min(40,pull)); // ELO'yu korur ve Firestore ±40 kuralından her zaman geçer
+  return Math.max(600,Math.min(3000,e+clamped));
+}
+function makeFreshSeasonLeague(seasonNum){
+  return {unranked:true,provisional:false,placementGames:0,placementWins:0,tier:0,div:4,lp:0,peakTier:0,peakDiv:4,peakLp:0,demoteShield:0,seasonNum:seasonNum||getCurrentSeason().num};
+}
 function ensureLeagueState(acc){
   if(!acc)return {unranked:true,provisional:false,placementGames:0,placementWins:0,tier:0,div:4,lp:0,peakTier:0,peakDiv:4,peakLp:0,demoteShield:0};
   if(isGuestUser(acc)&&(!acc.league||typeof acc.league!=='object'||acc.league.unranked)){
@@ -7123,7 +7256,10 @@ function mergeAccountData(localAcc,cloudAcc){
   const lTot=(localAcc.matches||0)+(localAcc.unrankedMatches||0);
   const cTot=(cloudAcc.matches||0)+(cloudAcc.unrankedMatches||0);
   const lUp=localAcc.updatedAt||0,cUp=cloudAcc.updatedAt||0;
-  const preferLocal=(lTot>cTot)||(lTot===cTot&&lUp>=cUp);
+  const lSeas=(localAcc.league&&localAcc.league.seasonNum)||localAcc.seasonTracked||0;
+  const cSeas=(cloudAcc.league&&cloudAcc.league.seasonNum)||cloudAcc.seasonTracked||0;
+  const sameSeason=lSeas===cSeas;
+  const preferLocal=!sameSeason?(lSeas>cSeas):((lTot>cTot)||(lTot===cTot&&lUp>=cUp));
   const pri=preferLocal?localAcc:cloudAcc;
   const sec=preferLocal?cloudAcc:localAcc;
   const history=mergeMatchHistory(localAcc.history,cloudAcc.history);
@@ -7189,6 +7325,10 @@ function mergeAccountData(localAcc,cloudAcc){
     })(),
     seasonTracked:Math.max(localAcc.seasonTracked||0,cloudAcc.seasonTracked||0)||0,
     pendingSeasonReward:pri.pendingSeasonReward||sec.pendingSeasonReward||null,
+    prevSeason:pri.prevSeason||sec.prevSeason||null,
+    seasonWins:sameSeason?Math.max(localAcc.seasonWins||0,cloudAcc.seasonWins||0):(pri.seasonWins||0),
+    seasonLosses:sameSeason?Math.max(localAcc.seasonLosses||0,cloudAcc.seasonLosses||0):(pri.seasonLosses||0),
+    seasonMatches:sameSeason?Math.max(localAcc.seasonMatches||0,cloudAcc.seasonMatches||0):(pri.seasonMatches||0),
     puzzleStreak:Math.max(localAcc.puzzleStreak||0,cloudAcc.puzzleStreak||0),
     lastPuzzleDay:(localAcc.lastPuzzleDay||'')>=(cloudAcc.lastPuzzleDay||'')?(localAcc.lastPuzzleDay||''):(cloudAcc.lastPuzzleDay||''),
     vaultBest:Math.max(localAcc.vaultBest||0,cloudAcc.vaultBest||0),
@@ -7362,6 +7502,10 @@ function syncAccountToCloud(acc){
     unlockedBackdrops:Array.isArray(a.unlockedBackdrops)?a.unlockedBackdrops:[],
     seasonRewards:Array.isArray(a.seasonRewards)?a.seasonRewards:[],
     seasonTracked:a.seasonTracked||0,
+    prevSeason:a.prevSeason||null,
+    seasonWins:a.seasonWins||0,
+    seasonLosses:a.seasonLosses||0,
+    seasonMatches:a.seasonMatches||0,
     puzzleStreak:a.puzzleStreak||0,
     lastPuzzleDay:a.lastPuzzleDay||'',
     vaultBest:a.vaultBest||0,
@@ -7382,12 +7526,20 @@ function syncAccountToCloud(acc){
         const cloud=snap.data();
         if(cloud&&cloud.key===acc.key){
           finalAcc=mergeAccountData(acc,cloud);
-          // Eğer iki cihazda farklı yeni dereceli maçlar oynandıysa gizli MMR'ı birleşik geçmişten tutarlı hesapla
+          // Yalnızca Sezon 1'de (sezon sıfırlaması olmadan) birleşik geçmişten ELO tutarlılığı hesapla
           const rkHist=(finalAcc.history||[]).filter(h=>h&&!h.unranked);
-          if(rkHist.length>0&&rkHist.length===finalAcc.matches&&rkHist.every(h=>h.mmrDelta!=null||h.lpDelta==null)){
+          if(!finalAcc.prevSeason&&(finalAcc.seasonTracked||1)<=1&&rkHist.length>0&&rkHist.length===finalAcc.matches&&rkHist.every(h=>h.mmrDelta!=null||h.lpDelta==null)){
             const calcElo=Math.max(400,Math.min(3000,1200+rkHist.reduce((s,h)=>s+(h.mmrDelta!=null?+h.mmrDelta:(+h.delta||0)),0)));
             finalAcc.elo=calcElo;
             finalAcc.peakElo=Math.max(finalAcc.peakElo||1200,calcElo);
+          }
+          // Firestore ±40 kuralı nedeniyle transaction yazımının asla reddedilmemesini sağla
+          if(typeof cloud.elo==='number'){
+            const cElo=Math.round(cloud.elo);
+            const diff=Math.round(finalAcc.elo||1200)-cElo;
+            if(Math.abs(diff)>40){
+              finalAcc.elo=Math.max(400,Math.min(3000,cElo+Math.max(-40,Math.min(40,diff))));
+            }
           }
           finalAcc._sig=computeAccountSig(finalAcc);
         }
@@ -7434,13 +7586,17 @@ async function pullAccountFromCloud(key){
     }
     const merged=mergeAccountData(localBase,cloudDoc);
     if(!merged)return null;
-    const needPush=!cloudDoc.history||(merged.history.length>(cloudDoc.history||[]).length)||((merged.matches||0)>(cloudDoc.matches||0))||((merged.unrankedMatches||0)>(cloudDoc.unrankedMatches||0));
+    const didRoll=checkSeasonRollover(merged,true);
+    const needPush=didRoll||!cloudDoc.history||(merged.history.length>(cloudDoc.history||[]).length)||((merged.matches||0)>(cloudDoc.matches||0))||((merged.unrankedMatches||0)>(cloudDoc.unrankedMatches||0))||((merged.seasonTracked||0)>(cloudDoc.seasonTracked||0))||(((merged.league&&merged.league.seasonNum)||0)>((cloudDoc.league&&cloudDoc.league.seasonNum)||0))||(!cloudDoc.prevSeason&&!!merged.prevSeason);
     localMap[key]=merged;
     saveLocalUsers(localMap);
     if(USER_ACC&&!USER_ACC.isGuest&&USER_ACC.key===key){
       USER_ACC=merged;
       try{localStorage.setItem(AUTH_SESS_KEY,JSON.stringify(merged))}catch(e){}
       renderAuthBar();
+      if(merged.pendingSeasonReward&&$('#m')&&$('#m').hidden&&(!G||G.over)){
+        openSeasonRewardModal(merged.pendingSeasonReward);
+      }
     }
     if(needPush)syncAccountToCloud(merged);
     return merged;
@@ -7514,7 +7670,8 @@ function calcHiddenMmrDelta(acc,won,ctx={}){
   const wins=acc.wins||0;
   const wr=matches>=5?(wins/matches):0.5;
   const streak=acc.winStreak||0;
-  let K=(lg.placementGames<5)?68:(matches<15?36:26);
+  const hasPrev=!!(acc&&acc.prevSeason&&typeof acc.prevSeason.tier==='number');
+  let K=(lg.placementGames<5)?(hasPrev?42:54):(matches<15?36:26);
   if(MODE==='bot'&&DIFF==='hard')K=Math.round(K*0.72);
   else if(MODE==='bot'&&DIFF==='imp')K=Math.round(K*0.88);
   let delta=Math.round(K*((won?1:0)-expected));
@@ -7539,6 +7696,7 @@ function calcHiddenMmrDelta(acc,won,ctx={}){
     const minLoss=(MODE==='bot'&&DIFF==='imp')?-8:-6;
     if(delta>minLoss)delta=minLoss;
   }
+  delta=Math.max(-38,Math.min(38,delta)); // Firestore ±40 kuralı sınırı içinde kalır
   return {delta,speedBonus};
 }
 function calcEloDelta(before,matches,won){
@@ -7604,31 +7762,49 @@ function recordMatchElo(S,won){
   const beforeLg=formatLeague(lg,false);
   const lpBefore=lg.unranked?0:(lg.lp|0);
   const {delta:mmrDelta,speedBonus}=calcHiddenMmrDelta(acc,won,{sec,rw,rl});
-  const afterMmr=Math.max(600,Math.min(3400,beforeMmr+mmrDelta));
+  const afterMmr=Math.max(400,Math.min(3000,beforeMmr+mmrDelta));
   acc.elo=afterMmr;
   acc.peakElo=Math.max(acc.peakElo||beforeMmr,afterMmr);
   acc.matches=(acc.matches||0)+1;
   if(won)acc.wins=(acc.wins||0)+1;
   else acc.losses=(acc.losses||0)+1;
+  acc.seasonMatches=(acc.seasonMatches||0)+1;
+  if(won)acc.seasonWins=(acc.seasonWins||0)+1;
+  else acc.seasonLosses=(acc.seasonLosses||0)+1;
+  lg.seasonNum=getCurrentSeason().num;
 
   let lpDelta=0,promoted=false,doublePromoted=false,demoted=false,shieldUsed=false;
   let placementMatch=0,placementComplete=false;
 
   if(lg.placementGames<5){
-    // 5 Maçlık Yerleştirme Süreci (LoL mantığı)
+    // 5 Maçlık Yerleştirme Süreci (LoL mantığı — önceki sezon bitiş ligini dikkate alır)
     lg.placementGames++;
     placementMatch=lg.placementGames;
     if(won)lg.placementWins=(lg.placementWins||0)+1;
 
     if(lg.placementGames===1){
-      // 1. Maçtan sonra geçici lige yerleştir (biraz muhafazakâr başlangıç + esnek tırmanış)
-      const seedMmr=Math.max(820,afterMmr-(won?150:260));
-      const seeded=mmrToLeague(seedMmr);
-      lg.unranked=false;
-      lg.provisional=true;
-      lg.tier=Math.min(3,seeded.tier); // İlk maçta en fazla Zümrüt IV
-      lg.div=seeded.div;
-      lg.lp=won?Math.max(25,Math.min(78,seeded.lp+20)):Math.max(0,Math.min(35,seeded.lp));
+      const hasPrev=!!(acc.prevSeason&&typeof acc.prevSeason.tier==='number');
+      if(hasPrev){
+        const prevFinishMmr=leagueToMmr(acc.prevSeason.tier,acc.prevSeason.div||4,acc.prevSeason.lp||0);
+        const anchorMmr=Math.round(afterMmr*0.70+prevFinishMmr*0.30);
+        const seedMmr=Math.max(820,anchorMmr-(won?100:185));
+        const seeded=mmrToLeague(seedMmr);
+        const maxTier=acc.prevSeason.tier>=4?4:3;
+        lg.unranked=false;
+        lg.provisional=true;
+        lg.tier=Math.min(maxTier,seeded.tier);
+        lg.div=lg.tier===4?Math.max(3,seeded.div):seeded.div;
+        lg.lp=won?Math.max(25,Math.min(78,seeded.lp+20)):Math.max(0,Math.min(35,seeded.lp));
+      }else{
+        // Yeni hesap için muhafazakâr başlangıç + esnek tırmanış
+        const seedMmr=Math.max(820,afterMmr-(won?150:260));
+        const seeded=mmrToLeague(seedMmr);
+        lg.unranked=false;
+        lg.provisional=true;
+        lg.tier=Math.min(3,seeded.tier); // İlk maçta en fazla Zümrüt IV
+        lg.div=seeded.div;
+        lg.lp=won?Math.max(25,Math.min(78,seeded.lp+20)):Math.max(0,Math.min(35,seeded.lp));
+      }
       lg.demoteShield=0;
       lpDelta=lg.lp;
       promoted=true;
@@ -8331,11 +8507,13 @@ function applyQueueModeUi(){
     if(fl.unranked||fl.provisional){
       const pg=fl.placementGames||0;
       const pips=[0,1,2,3,4].map(i=>`<i class="rs-pip${i<pg?' done':''}"></i>`).join('');
+      const prevF=(fl.unranked&&USER_ACC&&USER_ACC.prevSeason&&typeof USER_ACC.prevSeason.tier==='number')?formatLeague({unranked:false,provisional:false,tier:USER_ACC.prevSeason.tier,div:USER_ACC.prevSeason.div||4,lp:USER_ACC.prevSeason.lp||0},false):null;
+      const hintTxt=fl.unranked?(prevF?tr(`Önceki: ${prevF.name} · 5 maçta ligin belirlenir`,`Prev: ${prevF.name} · 5 games to place`):tr('5 maçta ligin belirlenir','5 games to place')):tr('Geçici Lig','Provisional');
       strip.className=`ranked-strip ${fl.cls}`;
       strip.innerHTML=`<span class="rs-crest">${leagueCrestSvg(fl.id,32)}</span>
         <div class="rs-mid">
           <div class="rs-top"><b>${fl.unranked?tr('Yerleştirme Maçları','Placement Matches'):escHtml(fl.name)}</b><span>${pg}/5</span></div>
-          <div class="rs-pips">${pips}<em>${fl.unranked?tr('5 maçta ligin belirlenir','5 games to place'):tr('Geçici Lig','Provisional')}</em></div>
+          <div class="rs-pips">${pips}<em>${escHtml(hintTxt)}</em></div>
         </div>`;
     }else{
       strip.className=`ranked-strip ${fl.cls}`;
@@ -8681,35 +8859,107 @@ function getCurrentSeason(){
   const mo=tr('Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık','January,February,March,April,May,June,July,August,September,October,November,December').split(',');
   return {num:Math.max(1,num),label:`${tr('Sezon','Season')} ${Math.max(1,num)} · ${mo[m]} ${y}`,daysLeft};
 }
-function checkSeasonRollover(acc){
+function checkSeasonRollover(acc,skipSave=false){
   if(!acc||isGuestUser(acc))return false;
   const curS=getCurrentSeason();
+  const seasonStartTs=getSeasonStartTs();
   if(!acc.seasonTracked){
-    acc.seasonTracked=curS.num;
-    return false;
+    const hadPriorActivity=(acc.createdAt||0)<seasonStartTs&&((acc.matches||0)>0||(acc.league&&!acc.league.unranked));
+    if(hadPriorActivity){
+      acc.seasonTracked=Math.max(1,curS.num-1);
+    }else{
+      acc.seasonTracked=curS.num;
+      if(!acc.league||typeof acc.league!=='object')acc.league=makeFreshSeasonLeague(curS.num);
+      else if(!acc.league.seasonNum)acc.league.seasonNum=curS.num;
+      return false;
+    }
   }
-  if(acc.seasonTracked>=curS.num)return false;
-  const endedSeason=acc.seasonTracked;
+  const needsRollover=acc.seasonTracked<curS.num;
+  const needsRepair=!needsRollover&&acc.seasonTracked===curS.num&&curS.num>=2&&(!acc.league||acc.league.seasonNum!==curS.num);
+  if(!needsRollover&&!needsRepair)return false;
+
   const lg=ensureLeagueState(acc);
   let rewarded=false;
-  if(lg&&!lg.unranked&&(lg.placementGames||0)>=1){
-    const finishTier=Math.max(0,Math.min(6,lg.tier|0));
-    const tObj=LEAGUE_TIERS[finishTier]||LEAGUE_TIERS[0];
-    const bdId=tObj.id;
-    acc.unlockedBackdrops=Array.isArray(acc.unlockedBackdrops)?acc.unlockedBackdrops:[];
-    if(!acc.unlockedBackdrops.includes(bdId))acc.unlockedBackdrops.push(bdId);
-    acc.seasonRewards=Array.isArray(acc.seasonRewards)?acc.seasonRewards:[];
-    if(!acc.seasonRewards.some(r=>r.seasonNum===endedSeason)){
-      acc.seasonRewards.unshift({seasonNum:endedSeason,tier:finishTier,div:lg.div||4,lp:lg.lp||0,backdropId:bdId,ts:Date.now()});
+
+  if(needsRollover){
+    const endedSeason=acc.seasonTracked;
+    const prevElo=Math.round(acc.elo||1200);
+    if(lg&&!lg.unranked&&(lg.placementGames||0)>=1){
+      const finishTier=Math.max(0,Math.min(6,lg.tier|0));
+      const tObj=LEAGUE_TIERS[finishTier]||LEAGUE_TIERS[0];
+      const bdId=tObj.id;
+      acc.unlockedBackdrops=Array.isArray(acc.unlockedBackdrops)?acc.unlockedBackdrops:[];
+      if(!acc.unlockedBackdrops.includes(bdId))acc.unlockedBackdrops.push(bdId);
+      acc.seasonRewards=Array.isArray(acc.seasonRewards)?acc.seasonRewards:[];
+      if(!acc.seasonRewards.some(r=>r.seasonNum===endedSeason)){
+        acc.seasonRewards.unshift({seasonNum:endedSeason,tier:finishTier,div:lg.div||4,lp:lg.lp||0,backdropId:bdId,ts:Date.now()});
+      }
+      if(!acc.backdrop||acc.backdrop==='none')acc.backdrop=bdId;
+      acc.pendingSeasonReward={seasonNum:endedSeason,tier:finishTier,div:lg.div||4,lp:lg.lp||0,backdropId:bdId};
+      acc.prevSeason={
+        seasonNum:endedSeason,
+        tier:finishTier,
+        div:lg.div||4,
+        lp:lg.lp||0,
+        elo:prevElo,
+        wins:acc.seasonWins!=null?acc.seasonWins:(acc.wins||0),
+        losses:acc.seasonLosses!=null?acc.seasonLosses:(acc.losses||0)
+      };
+      rewarded=true;
     }
-    if(!acc.backdrop||acc.backdrop==='none')acc.backdrop=bdId;
-    acc.pendingSeasonReward={seasonNum:endedSeason,tier:finishTier,div:lg.div||4,lp:lg.lp||0,backdropId:bdId};
-    rewarded=true;
+    acc.league=makeFreshSeasonLeague(curS.num);
+    acc.seasonWins=0;
+    acc.seasonLosses=0;
+    acc.seasonMatches=0;
+    acc.elo=softResetElo(prevElo);
+    acc.seasonTracked=curS.num;
+    if(!skipSave)saveSession(acc);
+    return rewarded;
   }
-  acc.league={unranked:true,provisional:false,placementGames:0,placementWins:0,tier:0,div:4,lp:0,peakTier:0,peakDiv:4,peakLp:0,demoteShield:0};
-  acc.elo=Math.round(1200+((acc.elo||1200)-1200)*0.5);
-  acc.seasonTracked=curS.num;
-  saveSession(acc);
+
+  // Bugünkü yarım kalmış geçişi onar (seasonTracked güncellendi ama league.seasonNum eksik kaldı)
+  const endedSeason=curS.num-1;
+  const curSeasonHist=(Array.isArray(acc.history)?acc.history:[]).filter(h=>h&&!h.unranked&&(h.ts||0)>=seasonStartTs);
+  const prevRew=Array.isArray(acc.seasonRewards)?acc.seasonRewards.find(r=>r&&r.seasonNum===endedSeason):null;
+  if(!acc.prevSeason){
+    if(prevRew){
+      acc.prevSeason={seasonNum:prevRew.seasonNum,tier:prevRew.tier,div:prevRew.div||4,lp:prevRew.lp||0,elo:Math.round(acc.elo||1200)};
+    }else if(lg&&!lg.unranked&&(lg.placementGames||0)>=1){
+      const finishTier=Math.max(0,Math.min(6,lg.tier|0));
+      const tObj=LEAGUE_TIERS[finishTier]||LEAGUE_TIERS[0];
+      const bdId=tObj.id;
+      acc.unlockedBackdrops=Array.isArray(acc.unlockedBackdrops)?acc.unlockedBackdrops:[];
+      if(!acc.unlockedBackdrops.includes(bdId))acc.unlockedBackdrops.push(bdId);
+      acc.seasonRewards=Array.isArray(acc.seasonRewards)?acc.seasonRewards:[];
+      acc.seasonRewards.unshift({seasonNum:endedSeason,tier:finishTier,div:lg.div||4,lp:lg.lp||0,backdropId:bdId,ts:Date.now()});
+      if(!acc.backdrop||acc.backdrop==='none')acc.backdrop=bdId;
+      acc.pendingSeasonReward={seasonNum:endedSeason,tier:finishTier,div:lg.div||4,lp:lg.lp||0,backdropId:bdId};
+      acc.prevSeason={seasonNum:endedSeason,tier:finishTier,div:lg.div||4,lp:lg.lp||0,elo:Math.round(acc.elo||1200),wins:acc.wins||0,losses:acc.losses||0};
+      rewarded=true;
+    }
+  }
+  if(curSeasonHist.length===0){
+    acc.league=makeFreshSeasonLeague(curS.num);
+    acc.seasonWins=0;
+    acc.seasonLosses=0;
+    acc.seasonMatches=0;
+    if(prevRew){
+      const targetSoft=softResetElo(leagueToMmr(prevRew.tier,prevRew.div||4,prevRew.lp||0));
+      if(Math.abs((acc.elo||1200)-targetSoft)>80){
+        acc.elo=targetSoft;
+      }
+    }
+  }else{
+    if(!acc.league||typeof acc.league!=='object')acc.league=makeFreshSeasonLeague(curS.num);
+    else acc.league.seasonNum=curS.num;
+    if(acc.seasonMatches==null){
+      const sw=curSeasonHist.filter(h=>h.won).length;
+      acc.seasonWins=sw;
+      acc.seasonLosses=curSeasonHist.length-sw;
+      acc.seasonMatches=curSeasonHist.length;
+    }
+  }
+  if(!skipSave)saveSession(acc);
   return rewarded;
 }
 function openSeasonRewardModal(rew){
@@ -8775,19 +9025,65 @@ async function openLeaderboardModal(activeTab='rank'){
 
   const byKey=new Map();
   const packUser=(u,k)=>{
-    const clone={elo:Math.round(u.elo||1200),matches:u.matches||((u.wins||0)+(u.losses||0)),wins:u.wins||0,losses:u.losses||0,league:u.league||null};
-    const lg=ensureLeagueState(clone);
-    const fl=formatLeague(lg,false);
-    return {key:k,username:u.username,elo:clone.elo,wins:u.wins||0,losses:u.losses||0,streak:u.streak||1,title:u.title||'',lg,fl,score:leagueScoreKey(lg)};
+    const uSeason=(u.league&&typeof u.league.seasonNum==='number')?u.league.seasonNum:(season.num>=2?1:(u.seasonTracked||0));
+    const inCurSeason=uSeason>=season.num;
+    const rawElo=Math.round(u.elo||1200);
+    let lg,fl,score,sWins,sLosses,prevInfo=null,prevScore=-1,prevElo=rawElo,effElo=rawElo;
+    if(inCurSeason){
+      const clone={elo:rawElo,matches:u.matches||((u.wins||0)+(u.losses||0)),wins:u.wins||0,losses:u.losses||0,league:u.league||null};
+      lg=ensureLeagueState(clone);
+      fl=formatLeague(lg,false);
+      score=leagueScoreKey(lg);
+      sWins=(u.seasonWins!=null)?u.seasonWins:(lg.unranked?0:(u.wins||0));
+      sLosses=(u.seasonLosses!=null)?u.seasonLosses:(lg.unranked?0:(u.losses||0));
+      const pSrc=u.prevSeason||(Array.isArray(u.seasonRewards)?u.seasonRewards.find(r=>r&&r.seasonNum===season.num-1):null);
+      if(pSrc&&typeof pSrc.tier==='number'){
+        prevInfo={seasonNum:pSrc.seasonNum||(season.num-1),tier:pSrc.tier,div:pSrc.div||4,lp:pSrc.lp||0};
+        prevScore=leagueScoreKey({unranked:false,tier:prevInfo.tier,div:prevInfo.div,lp:prevInfo.lp});
+        prevElo=pSrc.elo||rawElo;
+      }
+    }else{
+      // Yeni sezona henüz giriş yapmamış hesap: sıralamada Derecesiz (0/5) olarak sıfırlanmış görünür, önceki ligi korunur
+      const oldClone={elo:rawElo,matches:u.matches||((u.wins||0)+(u.losses||0)),wins:u.wins||0,losses:u.losses||0,league:u.league||null};
+      const oldLg=ensureLeagueState(oldClone);
+      if(oldLg&&!oldLg.unranked&&(oldLg.placementGames||0)>=1){
+        prevInfo={seasonNum:Math.max(1,season.num-1),tier:oldLg.tier,div:oldLg.div||4,lp:oldLg.lp||0};
+        prevScore=leagueScoreKey(oldLg);
+      }
+      lg=makeFreshSeasonLeague(season.num);
+      fl=formatLeague(lg,false);
+      score=-1;
+      sWins=0;
+      sLosses=0;
+      effElo=softResetElo(rawElo);
+    }
+    const prevFl=prevInfo?formatLeague({unranked:false,provisional:false,tier:prevInfo.tier,div:prevInfo.div,lp:prevInfo.lp},false):null;
+    return {
+      key:k,username:u.username,elo:effElo,prevElo,
+      wins:sWins,losses:sLosses,allWins:u.wins||0,allLosses:u.losses||0,
+      streak:u.streak||1,title:u.title||'',
+      lg,fl,score,prevFl,prevScore,
+      uSeason,updatedAt:u.updatedAt||0,matches:u.matches||0
+    };
+  };
+  const upsertUser=(u,k)=>{
+    if(!isRegisteredMember(u)||!k)return;
+    const cand=packUser(u,k);
+    const prev=byKey.get(k);
+    if(!prev||(cand.uSeason>prev.uSeason)||(cand.uSeason===prev.uSeason&&(cand.updatedAt>prev.updatedAt||(cand.updatedAt===prev.updatedAt&&cand.matches>=prev.matches)))){
+      byKey.set(k,cand);
+    }
   };
   try{
     const localMap=loadLocalUsers();
     Object.values(localMap).forEach(u=>{
-      if(isRegisteredMember(u)){
-        const k=u.key||normUserKey(u.username);
-        if(k)byKey.set(k,packUser(u,k));
-      }
+      const k=u&&(u.key||normUserKey(u.username));
+      if(k)upsertUser(u,k);
     });
+    if(isRegisteredMember(USER_ACC)){
+      const mk=USER_ACC.key||normUserKey(USER_ACC.username);
+      if(mk)upsertUser(USER_ACC,mk);
+    }
   }catch(e){}
   let hofList=[];
   if(!fbDb&&typeof window._initNecroFirebase==='function')window._initNecroFirebase();
@@ -8798,14 +9094,8 @@ async function openLeaderboardModal(activeTab='rank'){
       if(!snap||snap.empty){snap=await fbDb.collection('users').limit(100).get();}
       if(snap)snap.forEach(doc=>{
         const u=doc.data();
-        if(isRegisteredMember(u)){
-          const k=u.key||doc.id||normUserKey(u.username);
-          const prev=byKey.get(k);
-          // Buluttaki veri varsa ve yerel kopyadan daha güncelse onu kullan
-          if(!prev||((u.matches||0)>=(prev.matches||0))){
-            byKey.set(k,packUser(u,k));
-          }
-        }
+        const k=u&&(u.key||doc.id||normUserKey(u.username));
+        if(k)upsertUser(u,k);
       });
     }catch(e){console.warn('Leaderboard users fetch error:',e)}
     try{
@@ -8814,7 +9104,7 @@ async function openLeaderboardModal(activeTab='rank'){
     }catch(e){}
   }
   if(!mb.classList.contains('lb-mode'))return;
-  const list=[...byKey.values()].sort((a,b)=>(b.score-a.score)||(b.elo-a.elo)||(b.wins-a.wins)||a.username.localeCompare(b.username));
+  const list=[...byKey.values()].sort((a,b)=>(b.score-a.score)||(b.prevScore-a.prevScore)||(b.elo-a.elo)||(b.wins-a.wins)||a.username.localeCompare(b.username));
   const myKey=isRegisteredMember(USER_ACC)?(USER_ACC.key||normUserKey(USER_ACC.username)):'';
   const myIdx=myKey?list.findIndex(u=>u.key===myKey):-1;
 
@@ -8833,6 +9123,7 @@ async function openLeaderboardModal(activeTab='rank'){
         const isMe=!!(myKey&&u.key===myKey);
         const med=`#${pos}`;
         const tTag=u.title?`<span class="lb-title-tag">${escHtml(getTitleLabel(u.title))}</span> · `:'';
+        const pTag=u.prevFl?`<span class="lb-prev-tag">S${Math.max(1,season.num-1)}: ${escHtml(u.prevFl.shortName)}</span> · `:'';
         const totG=(u.wins||0)+(u.losses||0);
         const wrPct=totG>0?Math.round((u.wins*100)/totG):0;
         const wrTxt=tr(`%${wrPct}`,`${wrPct}%`);
@@ -8842,13 +9133,14 @@ async function openLeaderboardModal(activeTab='rank'){
           <span class="lb-rk" title="${escHtml(fl.name)}">${leagueCrestSvg(fl.id,28)}</span>
           <div class="lb-u">
             <b>${escHtml(u.username)}${isMe?` <em>(${tr('Sen','You')})</em>`:''}</b>
-            <small><span class="lb-lg-tag ${fl.cls}">${escHtml(fl.name)}</span> · ${tTag}${u.wins}${tr('G','W')} / ${u.losses}${tr('M','L')} <span class="lb-wr">(${wrTxt})</span></small>
+            <small><span class="lb-lg-tag ${fl.cls}">${escHtml(fl.name)}</span> · ${pTag}${tTag}${u.wins}${tr('G','W')} / ${u.losses}${tr('M','L')} <span class="lb-wr">(${wrTxt})</span></small>
           </div>
           <span class="lb-elo">${rightDisp}</span>
         </div>`;
       }).join(''):`<div class="lb-empty">${tr('Henüz kayıtlı üye bulunmuyor. İlk sırayı almak için üye ol!','No registered members yet. Register to claim #1!')}</div>`;
-      const myBarHtml=myIdx>=0
-        ?`<div class="lb-my-bar">${tr('Senin Sıran','Your Rank')}: <b>#${myIdx+1}</b> / ${list.length} · <b>${escHtml(list[myIdx].fl.name)} (${list[myIdx].fl.lp} LP)</b></div>`
+      const myEntry=myIdx>=0?list[myIdx]:null;
+      const myBarHtml=myEntry
+        ?`<div class="lb-my-bar">${tr('Senin Sıran','Your Rank')}: <b>#${myIdx+1}</b> / ${list.length} · <b>${escHtml(myEntry.fl.name)} (${myEntry.fl.unranked?`${myEntry.fl.placementGames}/5`:`${myEntry.fl.lp} LP`})</b></div>`
         :(USER_ACC&&USER_ACC.isGuest?`<div class="lb-my-bar guest">${tr('Sıralamaya girmek için üye ol!','Register to appear on the leaderboard!')}</div>`:'');
       bodyHtml=`<div class="lb-list">${rowsHtml}</div>${myBarHtml}`;
     }else if(curTab==='rewards'){
@@ -8887,7 +9179,7 @@ async function openLeaderboardModal(activeTab='rank'){
       }).join('');
       bodyHtml=`${projHtml}<div class="lb-list sr-list">${tierRows}</div>`;
     }else{
-      const leader=list[0];
+      const leader=list.find(u=>!u.fl.unranked)||null;
       const lTot=leader?(leader.wins||0)+(leader.losses||0):0;
       const lWr=lTot>0?Math.round((leader.wins*100)/lTot):0;
       const lWrTxt=tr(`%${lWr}`,`${lWr}%`);
@@ -8897,8 +9189,16 @@ async function openLeaderboardModal(activeTab='rank'){
             <div class="hof-name">${leagueCrestSvg(leader.fl.id,24)} ${escHtml(leader.username)}</div>
             <div class="hof-meta">${escHtml(leader.fl.name)} · ${leader.fl.lp} LP · ${leader.wins}${tr('G','W')} / ${leader.losses}${tr('M','L')} (${lWrTxt}) · ${tr(`${season.daysLeft} gün sonra taçlanır`,`crowned in ${season.daysLeft}d`)}</div>
           </div>`
-        :`<div class="lb-empty">${tr('Bu sezon henüz lider yok.','No season leader yet.')}</div>`;
-      const pastHtml=hofList.map(h=>`<div class="hof-card">
+        :`<div class="lb-empty">${tr('Bu sezon henüz yerleştirme tamamlayan lider yok.','No placed season leader yet.')}</div>`;
+      const prevSeasNum=season.num-1;
+      const derivedHof=[...hofList];
+      if(prevSeasNum>=1&&!derivedHof.some(h=>h.seasonNum===prevSeasNum)){
+        const prevTop=[...list].filter(u=>u.prevFl&&u.prevScore>=0).sort((a,b)=>(b.prevScore-a.prevScore)||(b.prevElo-a.prevElo)||(b.allWins-a.allWins))[0];
+        if(prevTop){
+          derivedHof.unshift({seasonNum:prevSeasNum,label:`${tr('Sezon','Season')} ${prevSeasNum}`,champion:prevTop.username,leagueName:prevTop.prevFl.name,elo:prevTop.prevElo});
+        }
+      }
+      const pastHtml=derivedHof.map(h=>`<div class="hof-card">
         <div class="hof-s">${escHtml(h.label||(`Sezon ${h.seasonNum}`))}</div>
         <div class="hof-name">${escHtml(h.champion)}</div>
         <div class="hof-meta">${escHtml(h.leagueName||eloRank(h.elo||1200).name)}</div>
@@ -9248,6 +9548,7 @@ function openAuthModal(initialTab='login',isUpgrade=false){
           const base=(isUpgrade&&USER_ACC&&USER_ACC.isGuest)?USER_ACC:null;
           const today=dayKey(0);
           const nowTs=Date.now();
+          const curSeasNum=getCurrentSeason().num;
           const newAcc={
             uid:'u_'+key+'_'+nowTs.toString(36),
             key,
@@ -9262,6 +9563,12 @@ function openAuthModal(initialTab='login',isUpgrade=false){
             unrankedWins:base?(base.unrankedWins||0):0,
             unrankedLosses:base?(base.unrankedLosses||0):0,
             unrankedMatches:base?(base.unrankedMatches||0):0,
+            seasonWins:0,
+            seasonLosses:0,
+            seasonMatches:0,
+            seasonTracked:curSeasNum,
+            prevSeason:null,
+            league:makeFreshSeasonLeague(curSeasNum),
             streak:base?Math.max(1,base.streak||1):1,
             bestStreak:base?Math.max(1,base.bestStreak||base.streak||1):1,
             lastStreakDay:(base&&base.lastStreakDay)||today,
@@ -9287,6 +9594,12 @@ function openAuthModal(initialTab='login',isUpgrade=false){
                   unrankedWins:newAcc.unrankedWins,
                   unrankedLosses:newAcc.unrankedLosses,
                   unrankedMatches:newAcc.unrankedMatches,
+                  seasonWins:0,
+                  seasonLosses:0,
+                  seasonMatches:0,
+                  seasonTracked:newAcc.seasonTracked,
+                  prevSeason:null,
+                  league:newAcc.league,
                   streak:newAcc.streak,
                   bestStreak:newAcc.bestStreak,
                   lastStreakDay:newAcc.lastStreakDay,
@@ -9324,6 +9637,7 @@ function openAuthModal(initialTab='login',isUpgrade=false){
             return;
           }
           const logged={
+            ...existing,
             uid:existing.uid||('u_'+key),
             key,
             username:existing.username||rawU,
@@ -9344,11 +9658,15 @@ function openAuthModal(initialTab='login',isUpgrade=false){
             createdAt:existing.createdAt||Date.now(),
             updatedAt:Date.now()
           };
+          checkSeasonRollover(logged,true);
           saveSession(logged);
           updateDailyStreak(logged,false);
           snd('ok');
           mb.classList.remove('auth-mode');
           $('#m').hidden=true;lock=false;
+          if(logged.pendingSeasonReward&&(!G||G.over)){
+            setTimeout(()=>{if($('#m')&&$('#m').hidden&&(!G||G.over))openSeasonRewardModal(logged.pendingSeasonReward)},260);
+          }
         }
       }catch(ex){
         errEl.textContent=tr('Bir hata oluştu, tekrar dene.','An error occurred, please try again.');
