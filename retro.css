@@ -2472,7 +2472,7 @@ body.dragging-joker #fx::after {
     0 0 0 2px #090608,
     0 6px 16px rgba(0, 0, 0, 0.92),
     inset 0 0 10px rgba(0, 0, 0, 0.85) !important;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, opacity 0.24s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, opacity 0.18s ease;
   cursor: default;
 }
 /* Sadece kartın üst-orta bölümündeki ana ikon tam ortalanarak yuvarlak kırpılır */
@@ -2686,10 +2686,10 @@ body.dragging-joker #fx::after {
 #hand .jslot:has(.j.pinned) {
   z-index: 90 !important;
 }
-#hand:has(.j.hovered) .jslot:not(:has(.j.hovered)) .j,
-#hand:has(.j.pinned) .jslot:not(:has(.j.pinned)) .j {
-  filter: blur(2.5px) brightness(0.62) !important;
-  transform: translateX(-50%) rotate(var(--r)) scale(0.94) !important;
+#hand.has-hover .j:not(.hovered):not(.pinned),
+#hand:has(.j.pinned) .j:not(.hovered):not(.pinned) {
+  opacity: 0.52 !important;
+  transform: translate3d(-50%, 0, 0) rotate(var(--r)) scale(0.94) !important;
 }
 #hand .j,
 #hand .spec-notice {
@@ -2710,10 +2710,10 @@ body.dragging-joker #fx::after {
     0 -4px 18px rgba(0, 0, 0, 0.88),
     0 10px 26px rgba(0, 0, 0, 0.96),
     0 0 14px rgba(212, 168, 85, 0.32) !important;
-  transform: translateX(-50%) rotate(var(--r));
+  transform: translate3d(-50%, 0, 0) rotate(var(--r));
   transform-origin: 50% 94% !important;
-  will-change: transform, filter;
-  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, filter 0.24s ease, border-color 0.24s ease !important;
+  will-change: transform, opacity;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, border-color 0.16s ease !important;
   cursor: grab;
   touch-action: none;
 }
@@ -2723,8 +2723,7 @@ body.dragging-joker #fx::after {
 
 #hand .j:not(.dim):not(.drag-source-hidden).hovered,
 #hand .j.pinned:not(.drag-source-hidden) {
-  width: clamp(165px, 26dvh, 236px) !important;
-  transform: translateX(-50%) translateY(-28px) rotate(0deg) !important;
+  transform: translate3d(-50%, -26px, 0) scale(2.75) rotate(0deg) !important;
   z-index: 60 !important;
   border-color: #ffe89e !important;
   box-shadow:
@@ -2748,8 +2747,7 @@ body.dragging-joker #fx::after {
 }
 #hand .j.dim:not(.drag-source-hidden).hovered,
 #hand .j.dim.pinned:not(.drag-source-hidden) {
-  width: clamp(156px, 24.5dvh, 222px) !important;
-  transform: translateX(-50%) translateY(-28px) rotate(0deg) !important;
+  transform: translate3d(-50%, -26px, 0) scale(2.55) rotate(0deg) !important;
   filter: brightness(0.92) saturate(0.85) !important;
   border-color: #c2a668 !important;
   z-index: 60 !important;
@@ -2800,7 +2798,7 @@ body.dragging-joker #fx::after {
   pointer-events: auto;
   background: radial-gradient(circle at 50% 50%, rgba(36, 14, 18, 0.76), rgba(6, 4, 6, 0.86)) !important;
   z-index: 45 !important;
-  animation: castBg 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: castBg 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes castBg {
   0%   { opacity: 0; }
@@ -2814,7 +2812,7 @@ body.dragging-joker #fx::after {
   border-radius: 10px !important;
   border: 3px solid #f0ca78 !important;
   box-shadow: 0 20px 55px rgba(0, 0, 0, 0.95), 0 0 45px rgba(207, 46, 60, 0.8) !important;
-  animation: cast 1.65s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation: cast 1.3s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 .rm #cast,
 .rm #cast img {
