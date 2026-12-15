@@ -151,10 +151,20 @@ function playM(){
         startSyn();
       }
     };
-    el.onplaying=()=>{AUD.mus='ok'};
+    el._fadedIn=false;
+    el.onplaying=()=>{
+      AUD.mus='ok';
+      if(!FILE&&el._g&&!el._fadedIn){
+        el._fadedIn=true;
+        const now=AC.currentTime;
+        el._g.gain.cancelScheduledValues(now);
+        el._g.gain.setValueAtTime(0,now);
+        el._g.gain.linearRampToValueAtTime(1,now+(fadeIn?4.0:1.2));
+      }
+    };
     el.ontimeupdate=()=>{
-      if(el._xf||mel!==el||!el.duration||!isFinite(el.duration)||el.duration<6)return;
-      if(el.duration-el.currentTime<=2.2){
+      if(el._xf||mel!==el||!el.duration||!isFinite(el.duration)||el.duration<10)return;
+      if(el.duration-el.currentTime<=6.2){
         el._xf=true;
         const next=spawnTrack(el.src,true);
         mel=next;
@@ -162,10 +172,10 @@ function playM(){
         if(!FILE&&el._g){
           el._g.gain.cancelScheduledValues(now);
           el._g.gain.setValueAtTime(el._g.gain.value,now);
-          el._g.gain.linearRampToValueAtTime(0,now+2.0);
+          el._g.gain.linearRampToValueAtTime(0,now+4.0);
         }else if(FILE){
           const sv=el.volume;let k=0;
-          const iv=setInterval(()=>{k++;el.volume=Math.max(0,sv*(1-k/20));if(k>=20)clearInterval(iv)},100);
+          const iv=setInterval(()=>{k++;el.volume=Math.max(0,sv*(1-k/40));if(k>=40)clearInterval(iv)},100);
         }
         setTimeout(()=>{
           try{
@@ -175,7 +185,7 @@ function playM(){
             if(el._g){try{el._g.disconnect()}catch(e){}}
             el.removeAttribute('src');el.load();
           }catch(e){}
-        },2300);
+        },4500);
       }
     };
     el.onended=()=>{
@@ -189,18 +199,12 @@ function playM(){
       const tv=Math.min(1,VM*.22);
       if(fadeIn){
         el.volume=0;let k=0;
-        const iv=setInterval(()=>{k++;el.volume=Math.min(tv,tv*(k/20));if(k>=20)clearInterval(iv)},100);
+        const iv=setInterval(()=>{k++;el.volume=Math.min(tv,tv*(k/40));if(k>=40)clearInterval(iv)},100);
       }else el.volume=tv;
     }else{
       try{const sn=AC.createMediaElementSource(el);el._srcNode=sn;sn.connect(g)}catch(e){console.warn('müzik bağlanamadı',e);return el}
       g.connect(MG);
-      if(fadeIn){
-        g.gain.setValueAtTime(0,t);
-        g.gain.linearRampToValueAtTime(1,t+2.0);
-      }else{
-        g.gain.setValueAtTime(0,t);
-        g.gain.linearRampToValueAtTime(1,t+1.2);
-      }
+      g.gain.setValueAtTime(0,t);
     }
     el.play().catch(e=>console.warn('müzik çalınamadı',e));
     return el;
@@ -5665,9 +5669,14 @@ function createSmoothDragLoop(onFrame){
   function clearHover(){
     if(!hoverActive&&!prevJId&&!prevHoverEl)return;
     hoverActive=false;
-    prevHoverEl=null;
+    if(prevHoverEl){
+      prevHoverEl.classList.remove('hovered');
+      if(prevHoverEl.parentElement)prevHoverEl.parentElement.classList.remove('slot-active');
+      prevHoverEl=null;
+    }
     if(handEl)handEl.classList.remove('has-hover');
     document.querySelectorAll('#hand .j.hovered').forEach(el=>el.classList.remove('hovered'));
+    document.querySelectorAll('#hand .jslot.slot-active').forEach(el=>el.classList.remove('slot-active'));
     clearOracle();
   }
 
@@ -5686,27 +5695,25 @@ function createSmoothDragLoop(onFrame){
     if(!handEl)return;
     if(!hoverActive&&!handEl.contains(e.target))return;
     let targetJ=null;
-    const directSl=e.target&&e.target.closest&&e.target.closest('#hand .jslot');
-    if(directSl&&handEl.contains(directSl)){
-      targetJ=directSl.querySelector('.j');
-    }else{
-      const slots=[...handEl.querySelectorAll('.jslot')];
-      if(!slots.length){clearHover();return;}
-      for(const sl of slots){
-        const r=sl.getBoundingClientRect();
-        if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
-          targetJ=sl.querySelector('.j');
-          break;
-        }
+    for(const sl of handEl.children){
+      if(!sl.classList.contains('jslot'))continue;
+      const r=sl.getBoundingClientRect();
+      if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom){
+        targetJ=sl.querySelector('.j');
+        break;
       }
     }
     if(targetJ&&!targetJ.classList.contains('drag-source-hidden')){
       if(targetJ===prevHoverEl)return;
+      if(prevHoverEl){
+        prevHoverEl.classList.remove('hovered');
+        if(prevHoverEl.parentElement)prevHoverEl.parentElement.classList.remove('slot-active');
+      }
       prevHoverEl=targetJ;
       hoverActive=true;
       handEl.classList.add('has-hover');
-      handEl.querySelectorAll('.j.hovered').forEach(c=>{if(c!==targetJ)c.classList.remove('hovered')});
       targetJ.classList.add('hovered');
+      if(targetJ.parentElement)targetJ.parentElement.classList.add('slot-active');
       updateOracle(targetJ);
     }else{
       clearHover();

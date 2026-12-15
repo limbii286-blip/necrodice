@@ -637,11 +637,10 @@ select:focus-visible,
     inset 0 1px 0 rgba(255, 238, 198, 0.18);
 }
 
-/* Replace GPU-heavy blur(2.5px) on unhovered hand cards with crisp dimming */
-#hand:has(.j.hovered) .jslot:not(:has(.j.hovered)) .j,
-#hand:has(.j.pinned) .jslot:not(:has(.j.pinned)) .j {
-  filter: brightness(0.68) saturate(0.82) !important;
-  transform: translateX(-50%) rotate(var(--r)) scale(0.95) !important;
+/* Crisp GPU-only dimming on unhovered hand cards (no :has() or filter repaint) */
+#hand.has-hover .j:not(.hovered):not(.pinned),
+#hand:has(.j.pinned) .j:not(.hovered):not(.pinned) {
+  opacity: 0.56 !important;
 }
 
 #glog.glog {
